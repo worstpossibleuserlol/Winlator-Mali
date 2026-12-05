@@ -10,3 +10,9 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/winlator-ludashi"]
+	path = references/forks/winlator-ludashi
+	url = https://github.com/StevenMXZ/Winlator-Ludashi.git
+	branch = 5.0
+	shallow = true
