@@ -3,8 +3,11 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 import re
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 PROPERTY_KEYS = (
@@ -104,12 +107,43 @@ def collect_report(getprop_output: str | None = None,
         ],
     }
 
+
+def save_report(report: dict[str, object], destination: str | Path) -> Path:
+    """Write a JSON report atomically so an interrupted export cannot leave a partial file."""
+    output = Path(destination).expanduser()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    temp_name: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", newline="\\n",
+            prefix=f".{output.name}.", suffix=".tmp",
+            dir=output.parent, delete=False,
+        ) as stream:
+            temp_name = stream.name
+            json.dump(report, stream, indent=2, sort_keys=True)
+            stream.write("\\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, output)
+        temp_name = None
+        return output
+    finally:
+        if temp_name is not None:
+            try:
+                os.unlink(temp_name)
+            except OSError:
+                pass
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default="/", help="filesystem root to inspect (for tests)")
     parser.add_argument("--text", action="store_true", help="print a compact text report")
+    parser.add_argument("--output", type=Path, help="atomically save the full JSON report to this file")
     args = parser.parse_args()
     report = collect_report(root=args.root)
+    if args.output:
+        saved = save_report(report, args.output)
+        print(f"saved JSON report: {saved}", file=sys.stderr)
     if args.text:
         print("Winlator Mali graphics inventory")
         for section in ("device", "graphics"):

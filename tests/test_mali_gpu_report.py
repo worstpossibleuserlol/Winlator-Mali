@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +32,23 @@ class MaliGpuReportTests(unittest.TestCase):
         self.assertIsNone(report["graphics"]["gpu"])
         self.assertEqual(report["visibleDriverCandidates"], [])
         self.assertTrue(report["limitations"])
+
+
+    def test_save_report_writes_valid_json(self):
+        with tempfile.TemporaryDirectory() as root:
+            output = Path(root) / "reports" / "mali-report.json"
+            report = MODULE.collect_report("", "", root)
+            saved = MODULE.save_report(report, output)
+            self.assertEqual(saved, output)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), report)
+            self.assertEqual(list(output.parent.glob("*.tmp")), [])
+
+    def test_save_report_replaces_previous_file(self):
+        with tempfile.TemporaryDirectory() as root:
+            output = Path(root) / "report.json"
+            output.write_text('{"old": true}', encoding="utf-8")
+            MODULE.save_report({"new": True}, output)
+            self.assertEqual(json.loads(output.read_text(encoding="utf-8")), {"new": True})
 
 if __name__ == "__main__":
     unittest.main()

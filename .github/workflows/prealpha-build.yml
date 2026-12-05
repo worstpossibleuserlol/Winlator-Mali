@@ -49,7 +49,7 @@ jobs:
       working-directory: source
       run: |
         set -euo pipefail
-        python3 -m compileall -q tools tests
+        python3 -m compileall -q tools tests scripts
         python3 -m unittest discover -s tests -v
         python3 tools/validate_mali_test_matrix.py
         python3 tools/validate_mali_driver_matrix.py
@@ -83,8 +83,9 @@ jobs:
         UI=app/src/main/java/com/winlator/star/ui
         grep -F '"Welcome to Winlator Mali"' "$DECK"
         grep -F '"Set up Winlator Mali"' "$DECK"
-        if grep -R -n --include='*.kt' --include='*.java' --exclude='FmOps.kt' 'Bannerlator' "$UI" app/src/main/java/com/winlator/star/MainActivity.kt app/src/main/res/values/strings.xml app/src/main/res/values*/strings_lab.xml; then
-          echo "::error::old app branding remains in visible app text"
+        python3 ../source/scripts/brand_literals.py verify "$UI" app/src/main/java/com/winlator/star/MainActivity.kt
+        if grep -n 'Bannerlator' app/src/main/res/values/strings.xml app/src/main/res/values*/strings_lab.xml; then
+          echo "::error::old app branding remains in localized resources"
           exit 1
         fi
 

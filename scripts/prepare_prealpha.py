@@ -4,6 +4,8 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from brand_literals import apply_branding, audit_branding
+
 
 def replace_exactly(content: str, old: str, new: str, expected: int, label: str) -> str:
     count = content.count(old)
@@ -142,45 +144,20 @@ def main() -> None:
         ("in Download/Bannerlator/game saves yet.", "in Winlator Mali's legacy game-saves folder yet.", 1, "backup empty-state label"),
     ])
 
-    # Replace the old display brand throughout the Android UI source tree.
-    # FmOps is excluded because its second occurrence is the on-disk legacy folder name.
+    # Rebrand UI string literals only. Never rename Kotlin/Java identifiers, comments,
+    # URLs, or legacy storage paths: those are API/storage compatibility surfaces.
     ui_root = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "ui"
     if not ui_root.is_dir():
         raise SystemExit(f"Android UI source directory is missing: {ui_root}")
-    changed_ui_files = 0
-    changed_ui_terms = 0
-    preserved_path_file = (ui_root / "files" / "FmOps.kt").resolve()
-    for source_file in ui_root.rglob("*"):
-        if not source_file.is_file() or source_file.suffix not in {".kt", ".java"}:
-            continue
-        if source_file.resolve() == preserved_path_file:
-            continue
-        source_text = source_file.read_text(encoding="utf-8")
-        count = source_text.count("Bannerlator")
-        if count:
-            changed_ui_files += 1
-            changed_ui_terms += count
-            source_file.write_text(source_text.replace("Bannerlator", "Winlator Mali"), encoding="utf-8")
-
-    # Check the folder tile label changed without moving the legacy data directory.
+    changed_ui_files, changed_ui_terms = apply_branding([ui_root])
+    preserved_path_file = ui_root / "files" / "FmOps.kt"
     fm_ops = preserved_path_file.read_text(encoding="utf-8")
     expected_fm = 'Triple("Winlator Mali", HomeIcons.folder, File(internal, "Bannerlator"))'
     if fm_ops.count(expected_fm) != 1:
         raise SystemExit("legacy file-manager folder path or display label changed unexpectedly")
-    fm_ops_hits = [line.strip() for line in fm_ops.splitlines() if "Bannerlator" in line]
-    if len(fm_ops_hits) != 1:
-        raise SystemExit("unexpected old-brand references in file-manager code")
-
-    remaining_ui = []
-    for source_file in ui_root.rglob("*"):
-        if not source_file.is_file() or source_file.suffix not in {".kt", ".java"}:
-            continue
-        if source_file.resolve() == preserved_path_file:
-            continue
-        if "Bannerlator" in source_file.read_text(encoding="utf-8"):
-            remaining_ui.append(source_file.relative_to(ui_root).as_posix())
+    remaining_ui = audit_branding([ui_root, app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "MainActivity.kt"])
     if remaining_ui:
-        raise SystemExit("visible UI branding remains in: " + ", ".join(remaining_ui))
+        raise SystemExit("visible UI branding remains: " + "; ".join(remaining_ui))
 
     # Keep legacy internal folder names, service IDs and upstream source attribution unchanged.
     icon_root = source_root / "branding" / "winlator-icon" / "app" / "src" / "main" / "res"
