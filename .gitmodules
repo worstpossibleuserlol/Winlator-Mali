@@ -10,3 +10,9 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/ar37-winlator-mali"]
+	path = references/forks/ar37-winlator-mali
+	url = https://github.com/ar37-rs/winlator_mali.git
+	branch = main
+	shallow = true

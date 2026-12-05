@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "policy": {
+    "defaultDriver": "oem",
+    "experimentalDriversRequireExplicitOptIn": true,
+    "neverAutoSwitchDrivers": true,
+    "requireRuntimeVulkanProbe": true
+  },
+  "devices": [
+    {
+      "gpu": "Mali-G610",
+      "architecture": "Valhall / command stream frontend (CSF)",
+      "panvk": {
+        "architectureListed": true,
+        "deviceTestStatus": "untested",
+        "enableByDefault": false,
+        "source": "https://github.com/JimVulkan/mali-panvk",
+        "sourceCommit": "58f2c55854bd48b18df756edb11f187af9cd2fde",
+        "notes": "The pinned PanVK README lists G610 in its architecture support row but explicitly marks G610 as untested."
+      },
+      "recommendedDriver": "oem"
+    }
+  ],
+  "notes": [
+    "A GPU family match is not proof that the Android vendor driver, Vulkan ICD, or custom driver works on a specific phone.",
+    "Compatibility status must be based on runtime detection and repeatable tests.",
+    "Do not infer Vulkan version or extension support from the GPU model alone."
+  ]
+}
