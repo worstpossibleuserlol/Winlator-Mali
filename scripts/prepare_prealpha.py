@@ -67,7 +67,6 @@ def main() -> None:
         raise SystemExit("localized app branding was not found; refusing a partial rebrand")
 
     patch_file(app_root, "java/com/winlator/star/ui/deck/DeckOnboarding.kt", [
-        ("The seven first-run steps, in order.", "The eight first-run steps, in order.", 1, "step-count comment"),
         ('"Welcome to Bannerlator"', '"Welcome to Winlator Mali"', 1, "welcome heading"),
         ('"Set up Bannerlator"', '"Set up Winlator Mali"', 2, "setup headings"),
     ])
