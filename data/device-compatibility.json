@@ -8,6 +8,7 @@
       "gpu": "Arm Mali-G610 MC2",
       "android": "Android 16",
       "status": "untested",
+      "profile": "mali/device-profiles/infinix-x6887-g610-mc2.json",
       "evidence": [],
       "notes": "Target-device record only. This repository has not recorded a reproducible Winlator Mali device test for this exact model. Keep the OEM system graphics driver as the default."
     }

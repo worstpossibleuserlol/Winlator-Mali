@@ -18,14 +18,18 @@ All integration branches are based on the clean official Winlator source snapsho
 | `integration/malibridge` | Pinned MaliBridge architecture and licensing review |
 | `integration/adobefix` | Pinned WinlatorMali-AdobeFix source with X-server/Adobe compatibility review |
 | `integration/panvk-android` | Pinned PanVK Android G610/BCn patch history; experimental, not enabled |
+| `device/mali-g610-profile` | Data-only Infinix X6887 / Dimensity 7100 / Mali-G610 MC2 profile |
+| `test/mali-g610-compatibility` | Evidence-gated compatibility matrix and validator for G610 device tests |
 | `integration/all-selected-forks` | All selected references, diagnostics, evidence validators, profile/catalog scaffolding, and CI |
 
 ## Safety and compatibility boundaries
 
 - The official app, Vortek, and Gladio submodules remain the project foundation.
 - External projects are pinned Git submodules under `references/forks/`; they are not merged into the app source.
-- No Android activity, layout, drawable, theme, or other UI source has been changed by the source-reference integrations.
+- No Android activity, layout, drawable, theme, or other UI source has been changed by these source-reference integrations.
 - The Infinix Note Edge (X6887, Dimensity 7100, Mali-G610 MC2, Android 16) remains untested by this repository. No app or custom-driver compatibility claim is made for it.
+- The new device profile is metadata only. It keeps the OEM graphics driver as the default and does not infer Vulkan capabilities from the GPU name.
+- The new G610 test matrix starts all tests as `not-run`; pass/fail status requires evidence captured on the exact target profile.
 - The experimental Faux123 PanVK driver remains a source reference only.
 - The PanVK Android history contains commits targeting G610 Kbase/CSF and per-format BCn fixes, but its public beta evidence identifies G715/G720 reference devices; successful G610 device operation is not established. It is not bundled or enabled.
 - The PanVK kbase project marks Mali-G610 untested. OEM system graphics driver remains the default.

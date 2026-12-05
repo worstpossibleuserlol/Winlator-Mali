@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "targetDeviceProfile": "infinix-x6887-dimensity-7100-mali-g610-mc2",
+  "defaultDriver": "oem-system",
+  "testPolicy": {
+    "manualDeviceEvidenceRequired": true,
+    "allowModelNameOnlyPass": false,
+    "customDriverAutoloadAllowed": false
+  },
+  "tests": [
+    {
+      "id": "inventory",
+      "area": "device",
+      "objective": "Capture model, SoC, GPU renderer and Android build using read-only inventory.",
+      "passCriteria": "Runtime report confirms the target identity and records the active OEM driver.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Identity confirmation only; no compatibility claim."
+    },
+    {
+      "id": "gles-info",
+      "area": "opengl-es",
+      "objective": "Record EGL vendor/version and OpenGL ES vendor, renderer and version.",
+      "passCriteria": "Information is captured without rendering errors or app crash.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Record exact driver version and logs."
+    },
+    {
+      "id": "vulkan-info",
+      "area": "vulkan",
+      "objective": "Query Vulkan loader, physical device, API version and extension list with the OEM driver.",
+      "passCriteria": "Probe completes and records the actual device and supported extensions.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Do not infer extension support from GPU family."
+    },
+    {
+      "id": "vulkan-smoke",
+      "area": "vulkan",
+      "objective": "Run a minimal Vulkan instance/device creation and off-screen render test.",
+      "passCriteria": "Initialization, submission and readback complete without device loss.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Requires an actual Vulkan test build and captured log."
+    },
+    {
+      "id": "wine-window",
+      "area": "wine",
+      "objective": "Launch a small Windows test application and create/close a window.",
+      "passCriteria": "Application opens, draws and exits without a crash.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Record Wine build and container settings."
+    },
+    {
+      "id": "dxvk-d3d11",
+      "area": "dxvk",
+      "objective": "Run a controlled Direct3D 11 test through DXVK.",
+      "passCriteria": "DXVK initializes and completes the test without rendering corruption or device loss.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Record DXVK version and Vulkan log."
+    },
+    {
+      "id": "vkd3d-d3d12",
+      "area": "vkd3d-proton",
+      "objective": "Run a controlled Direct3D 12 test through VKD3D-Proton.",
+      "passCriteria": "VKD3D initializes and completes the test without format/feature initialization errors.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Record VKD3D-Proton version and required format features."
+    },
+    {
+      "id": "resume-stability",
+      "area": "stability",
+      "objective": "Check repeated launch/exit and suspend/resume behavior using the OEM driver.",
+      "passCriteria": "No repeatable GPU hang, app crash or unrecoverable rendering failure.",
+      "status": "not-run",
+      "evidence": [],
+      "notes": "Record each repetition and any system recovery."
+    }
+  ]
+}
