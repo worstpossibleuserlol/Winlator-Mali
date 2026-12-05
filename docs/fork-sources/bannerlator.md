@@ -1,10 +1,10 @@
-# The412Banner / Bannerlator
+# Selected upstream Winlator Mali UI source
 
-- Repository: https://github.com/The412Banner/Bannerlator
+- Original upstream repository: https://github.com/The412Banner/Bannerlator
 - Pinned ref: `main`
 - Pinned commit: `8b118469563c46304eb23f6015e311d906aa3604`
 - License: GPL-3.0; review copyleft and attribution requirements before source integration.
-- Project positioning: continuation of Winlator Star Bionic.
+- Role in this project: full upstream Android UI/runtime base, rebranded at build time as Winlator Mali.
 
 ## Useful areas to evaluate
 
@@ -15,4 +15,4 @@
 
 ## Integration boundary
 
-This branch stores a pinned source reference and feature review only. No code or package assets are copied. Any future port must preserve GPL-3.0 obligations and be reviewed independently from the project's original UI.
+This branch stores a pinned source reference and feature review only. The complete app submodule is selected separately for the release. Preserve GPL-3.0 obligations and upstream third-party notices for all derived distributions.

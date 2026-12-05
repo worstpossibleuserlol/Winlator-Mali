@@ -16,6 +16,8 @@
 - A read-only Mali graphics inventory script that records Android build properties, GLES renderer details and visible GPU-driver candidates without root.
 - An Infinix X6887 / Dimensity 7100 / Mali-G610 MC2 device profile, with the OEM driver as default and no assumed Vulkan support.
 - An eight-test G610 compatibility matrix and validator requiring matching real-device evidence before a result can be marked passed or failed.
+- A Mali driver matrix and PanVK capability record that distinguish architecture listing from real-device testing and prevent G610 auto-selection.
+- A WCP component-catalogue validator that checks release-asset URLs and malformed/duplicate records without downloading or installing packages.
 - Selected fork source references collected in `references/forks/` and described in the branch index.
 
 ## Release
@@ -29,7 +31,7 @@ The release workflow rebuilds the pinned ARM64 app source with Winlator Mali bra
 
 ## Mali diagnostic tools
 
-`tools/mali_gpu_report.py` is a repository-side read-only inventory tool for environments that expose Android `getprop` and `dumpsys SurfaceFlinger`. It is not an in-app screen and does not run a Vulkan conformance test. The profile and test matrix are metadata and evidence-tracking tools; they do not change the APK's driver selection.
+`tools/mali_gpu_report.py` is a repository-side read-only inventory tool for environments that expose Android `getprop` and `dumpsys SurfaceFlinger`. `tools/validate_mali_driver_matrix.py` cross-checks the device profile, driver matrix and PanVK capability metadata. `tools/validate_wcp_catalog.py` validates a supplied WCP catalogue without fetching or installing packages. These are diagnostics and safety checks, not new in-app screens or Vulkan conformance tests.
 
 ## Build from GitHub Actions
 
