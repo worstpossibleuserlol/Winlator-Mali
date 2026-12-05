@@ -35,11 +35,13 @@ val savePath = "Download/Bannerlator/game saves"
         self.assertEqual(changed, 0)
 
     def test_rebrands_exact_brand_and_possessive_copy(self):
-        source = 'val a = "Bannerlator"\nval b = "Bannerlator\\'s Steam library"'
+        source = """val a = "Bannerlator"
+val b = "Bannerlator's Steam library"
+"""
         result, changed = MODULE.rebrand_source_text(source)
         self.assertEqual(changed, 2)
         self.assertIn('"Winlator Mali"', result)
-        self.assertIn('"Winlator Mali\\'s Steam library"', result)
+        self.assertIn("Winlator Mali's Steam library", result)
 
     def test_audit_ignores_urls_and_paths_but_detects_visible_copy(self):
         source = 'val title = "Bannerlator"\nval path = "Download/Bannerlator"\nval url = "https://x/Bannerlator"'

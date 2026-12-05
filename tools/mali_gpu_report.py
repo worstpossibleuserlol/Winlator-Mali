@@ -115,13 +115,13 @@ def save_report(report: dict[str, object], destination: str | Path) -> Path:
     temp_name: str | None = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", newline="\\n",
+            mode="w", encoding="utf-8", newline="\n",
             prefix=f".{output.name}.", suffix=".tmp",
             dir=output.parent, delete=False,
         ) as stream:
             temp_name = stream.name
             json.dump(report, stream, indent=2, sort_keys=True)
-            stream.write("\\n")
+            stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temp_name, output)

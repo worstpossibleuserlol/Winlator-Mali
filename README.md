@@ -31,7 +31,7 @@ The release workflow rebuilds the pinned ARM64 app source with Winlator Mali bra
 
 ## Mali diagnostic tools
 
-`tools/mali_gpu_report.py` is a repository-side read-only inventory tool for environments that expose Android `getprop` and `dumpsys SurfaceFlinger`. `tools/validate_mali_driver_matrix.py` cross-checks the device profile, driver matrix and PanVK capability metadata. `tools/validate_wcp_catalog.py` validates a supplied WCP catalogue without fetching or installing packages. These are diagnostics and safety checks, not new in-app screens or Vulkan conformance tests.
+`tools/mali_gpu_report.py` is a repository-side read-only inventory tool for environments that expose Android `getprop` and `dumpsys SurfaceFlinger`; use `--output /sdcard/Download/mali-report.json` to save a shareable JSON report atomically. `tools/validate_mali_driver_matrix.py` cross-checks the device profile, driver matrix and PanVK capability metadata. `tools/validate_wcp_catalog.py` validates a supplied WCP catalogue without fetching or installing packages. These are diagnostics and safety checks, not new in-app screens or Vulkan conformance tests.
 
 ## Build from GitHub Actions
 
