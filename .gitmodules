@@ -66,3 +66,13 @@
 	url = https://github.com/ASEbrahim/MaliBridge.git
 	branch = main
 	shallow = true
+[submodule "references/forks/winlator-mali-adobefix"]
+	path = references/forks/winlator-mali-adobefix
+	url = https://github.com/Ivanh00/WinlatorMali-AdobeFix.git
+	branch = adobefix-final
+	shallow = true
+[submodule "references/forks/panvk-android"]
+	path = references/forks/panvk-android
+	url = https://github.com/MineGraph-bilibili/panvk-Android.git
+	branch = G720,G715,G710,G615,G610-fix
+	shallow = true
