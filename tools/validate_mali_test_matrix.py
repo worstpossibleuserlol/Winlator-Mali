@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -91,10 +92,13 @@ def validate_document(document: Any) -> list[str]:
 
             evidence_date = item.get("date")
             if _non_empty_string(evidence_date):
-                try:
-                    date.fromisoformat(evidence_date)
-                except ValueError:
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", evidence_date):
                     errors.append(f"{ep}.date must use YYYY-MM-DD format")
+                else:
+                    try:
+                        date.fromisoformat(evidence_date)
+                    except ValueError:
+                        errors.append(f"{ep}.date must be a real calendar date")
 
     return errors
 
