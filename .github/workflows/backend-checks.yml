@@ -24,3 +24,4 @@ jobs:
           python tools/validate_runtime_catalog.py
           python tools/validate_game_profiles.py
           python tools/validate_mali_test_matrix.py
+          python tools/validate_mali_driver_matrix.py
