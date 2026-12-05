@@ -17,7 +17,7 @@ jobs:
       - name: Compile Python tools
         run: python -m compileall -q tools tests
       - name: Run unit tests
-        run: python -m unittest discover -v
+        run: python -m unittest discover -s tests -v
       - name: Validate metadata catalogs
         run: |
           python tools/validate_device_matrix.py

@@ -67,6 +67,24 @@ class MaliTestMatrixTests(unittest.TestCase):
         self.assertTrue(any(".date must use YYYY-MM-DD" in error
                             for error in validate_document(document)))
 
+    def test_compact_date_is_rejected(self):
+        document = copy.deepcopy(BASE)
+        test = document["tests"][0]
+        test["status"] = "passed"
+        test["evidence"] = [{
+            "deviceProfileId": document["targetDeviceProfile"],
+            "date": "20261205",
+            "androidBuild": "Android test build",
+            "gpuRenderer": "Mali-G610",
+            "driverVersion": "OEM driver",
+            "winlatorVersion": "dev build",
+            "result": "passed",
+            "logReference": "logs/vulkan.txt",
+            "summary": "Example test evidence."
+        }]
+        self.assertTrue(any(".date must use YYYY-MM-DD" in error
+                            for error in validate_document(document)))
+
     def test_duplicate_test_ids_are_rejected(self):
         document = copy.deepcopy(BASE)
         document["tests"].append(copy.deepcopy(document["tests"][0]))
