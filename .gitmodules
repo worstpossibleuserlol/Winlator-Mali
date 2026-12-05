@@ -2,11 +2,19 @@
 	path = app
 	url = https://github.com/brunodev85/winlator-app
 	branch = main
+
 [submodule "vortek"]
 	path = vortek
 	url = https://github.com/brunodev85/vortek
 	branch = main
+
 [submodule "gladio"]
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/panvk-android"]
+	path = references/forks/panvk-android
+	url = https://github.com/MineGraph-bilibili/panvk-Android.git
+	branch = G720,G715,G710,G615,G610-fix
+	shallow = true
