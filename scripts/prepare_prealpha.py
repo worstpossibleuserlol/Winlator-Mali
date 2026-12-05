@@ -107,7 +107,7 @@ def main() -> None:
     ])
     patch_file(app_root, "java/com/winlator/star/ui/screens/WineChannelInfo.kt", [("Bannerlator", "Winlator Mali", 3, "Wine channel explanations")])
     patch_file(app_root, "java/com/winlator/star/ui/XServerDrawer.kt", [("Bannerlator", "Winlator Mali", 2, "X server display copy")])
-    patch_file(app_root, "java/com/winlator/star/ui/simple/LabAddGames.kt", [("Bannerlator", "Winlator Mali", 1, "Steam library description")])
+    patch_file(app_root, "java/com/winlator/star/ui/simple/LabAddGames.kt", [("Bannerlator", "Winlator Mali", 2, "Steam library description")])
     patch_file(app_root, "java/com/winlator/star/ui/AppDrawer.kt", [
         ("https://github.com/The412Banner/Bannerlator", "https://github.com/worstpossibleuserlol/Winlator-Mali", 2, "repository and issue links"),
     ])
