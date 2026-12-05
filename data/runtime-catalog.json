@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "packages": [],
+  "policy": "Metadata-only catalog. Add a package only after source, architecture, license, and checksum metadata have been reviewed. This file does not download or execute runtimes."
+}

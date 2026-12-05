@@ -1,0 +1,25 @@
+name: Backend checks
+
+on:
+  push:
+    branches: [integration/all-selected-forks]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile Python tools
+        run: python -m compileall -q tools tests
+      - name: Run unit tests
+        run: python -m unittest discover -v
+      - name: Validate metadata catalogs
+        run: |
+          python tools/validate_device_matrix.py
+          python tools/validate_runtime_catalog.py
+          python tools/validate_game_profiles.py
