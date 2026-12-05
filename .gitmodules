@@ -2,11 +2,19 @@
 	path = app
 	url = https://github.com/brunodev85/winlator-app
 	branch = main
+
 [submodule "vortek"]
 	path = vortek
 	url = https://github.com/brunodev85/vortek
 	branch = main
+
 [submodule "gladio"]
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/winlator-mali-adobefix"]
+	path = references/forks/winlator-mali-adobefix
+	url = https://github.com/Ivanh00/WinlatorMali-AdobeFix.git
+	branch = adobefix-final
+	shallow = true
