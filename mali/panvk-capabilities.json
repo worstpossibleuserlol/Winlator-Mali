@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "source": "https://github.com/JimVulkan/mali-panvk",
+  "sourceCommit": "58f2c55854bd48b18df756edb11f187af9cd2fde",
+  "driver": "PanVK",
+  "platform": "Android with Arm kbase kernel driver",
+  "g610": {
+    "gpu": "Mali-G610",
+    "architecture": "Valhall / CSF",
+    "architectureListed": true,
+    "deviceTestStatus": "untested",
+    "enableByDefault": false,
+    "fallback": "OEM Vulkan driver"
+  },
+  "policy": {
+    "oemDriverRemainsDefault": true,
+    "panvkIsExperimental": true,
+    "requiresPerDeviceValidation": true
+  }
+}

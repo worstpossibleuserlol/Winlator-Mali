@@ -10,3 +10,27 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/winlator-ludashi"]
+	path = references/forks/winlator-ludashi
+	url = https://github.com/StevenMXZ/Winlator-Ludashi.git
+	branch = 5.0
+	shallow = true
+
+[submodule "references/forks/ar37-winlator-mali"]
+	path = references/forks/ar37-winlator-mali
+	url = https://github.com/ar37-rs/winlator_mali.git
+	branch = main
+	shallow = true
+
+[submodule "references/forks/mali-panvk"]
+	path = references/forks/mali-panvk
+	url = https://github.com/JimVulkan/mali-panvk.git
+	branch = main
+	shallow = true
+
+[submodule "references/forks/winlator-wcp-hub"]
+	path = references/forks/winlator-wcp-hub
+	url = https://github.com/Arihany/WinlatorWCPHub.git
+	branch = main
+	shallow = true

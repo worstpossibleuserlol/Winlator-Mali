@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "Winlator WCP Hub",
+  "repository": "https://github.com/Arihany/WinlatorWCPHub",
+  "branch": "main",
+  "pinnedCommit": "20889bb06a0d80db0056bdb1923012bffcbc3e7f",
+  "catalogUrl": "https://raw.githubusercontent.com/Arihany/WinlatorWCPHub/20889bb06a0d80db0056bdb1923012bffcbc3e7f/pack.json",
+  "licenseStatus": "NOASSERTION",
+  "importMode": "external-reference-only",
+  "notes": [
+    "Not connected to the Android app.",
+    "Validate hashes, ABI, architecture, version, and provenance before installing packages.",
+    "Do not redistribute upstream data or binaries until licensing has been reviewed."
+  ]
+}
