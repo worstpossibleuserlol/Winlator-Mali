@@ -733,8 +733,20 @@ jobs:
         if-no-files-found: error
         retention-days: 14
 
-    - name: Publish Winlator Mali pre-alpha GitHub release
-      uses: softprops/action-gh-release@v2
+    - name: Remove obsolete ZIP release asset
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        set -euo pipefail
+        TAG=v1.0.0-pre-alpha
+        if gh release view "$TAG" --json assets -q '.assets[].name' | grep -Fxq 'Winlator_Mali_1.0.0.zip'; then
+          gh release delete-asset "$TAG" "Winlator_Mali_1.0.0.zip" --yes
+          echo "Removed obsolete ZIP release asset."
+        else
+          echo "No obsolete ZIP release asset found."
+        fi
+
+    - name: Publish Winlator Mali pre-alpha GitHub release      uses: softprops/action-gh-release@v2
       with:
         tag_name: v1.0.0-pre-alpha
         name: Winlator Mali 1.0.0 Pre-Alpha
