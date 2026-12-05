@@ -1,11 +1,13 @@
 [submodule "app"]
 	path = app
-	url = https://github.com/brunodev85/winlator-app
+	url = https://github.com/The412Banner/Bannerlator.git
 	branch = main
+
 [submodule "vortek"]
 	path = vortek
 	url = https://github.com/brunodev85/vortek
 	branch = main
+
 [submodule "gladio"]
 	path = gladio
 	url = https://github.com/brunodev85/gladio
@@ -16,51 +18,61 @@
 	url = https://github.com/StevenMXZ/Winlator-Ludashi.git
 	branch = 5.0
 	shallow = true
+
 [submodule "references/forks/ar37-winlator-mali"]
 	path = references/forks/ar37-winlator-mali
 	url = https://github.com/ar37-rs/winlator_mali.git
 	branch = main
 	shallow = true
+
 [submodule "references/forks/mali-panvk"]
 	path = references/forks/mali-panvk
 	url = https://github.com/JimVulkan/mali-panvk.git
 	branch = main
 	shallow = true
+
 [submodule "references/forks/winlator-wcp-hub"]
 	path = references/forks/winlator-wcp-hub
 	url = https://github.com/Arihany/WinlatorWCPHub.git
 	branch = main
 	shallow = true
+
 [submodule "references/forks/guna-winlator-mali"]
 	path = references/forks/guna-winlator-mali
 	url = https://github.com/GunaCharanTeja/WinlatorMali.git
 	branch = bionic-mali-1.2
 	shallow = true
+
 [submodule "references/forks/winlator-mali-plus"]
 	path = references/forks/winlator-mali-plus
 	url = https://github.com/adesyaefull/WinlatorMaliPlus.git
 	branch = bionic-mali-1.2
 	shallow = true
+
 [submodule "references/forks/bannerlator"]
 	path = references/forks/bannerlator
 	url = https://github.com/The412Banner/Bannerlator.git
 	branch = main
 	shallow = true
+
 [submodule "references/forks/gamenative-mali"]
 	path = references/forks/gamenative-mali
 	url = https://github.com/faux123/GameNative-Mali.git
 	branch = mali
 	shallow = true
+
 [submodule "references/forks/panvk-faux123-driver-ace"]
 	path = references/forks/panvk-faux123-driver-ace
 	url = https://github.com/faux123/panvk-faux123-driver-ace.git
 	branch = main
 	shallow = true
+
 [submodule "references/forks/panvk-kbase-android"]
 	path = references/forks/panvk-kbase-android
 	url = https://github.com/zenithblue-oss/panvk-kbase-android.git
 	branch = main
 	shallow = true
+
 [submodule "references/forks/malibridge"]
 	path = references/forks/malibridge
 	url = https://github.com/ASEbrahim/MaliBridge.git
