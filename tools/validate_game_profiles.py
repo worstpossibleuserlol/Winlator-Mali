@@ -41,7 +41,7 @@ def validate_document(document: Any) -> list[str]:
             if not isinstance(profile.get(field), str) or not profile[field].strip():
                 errors.append(f"{prefix}.{field} must be a non-empty string")
         status = profile.get("status")
-        if status not in STATUSES:
+        if not isinstance(status, str) or status not in STATUSES:
             errors.append(f"{prefix}.status is unsupported")
         settings = profile.get("settings")
         if not isinstance(settings, dict):
@@ -50,9 +50,9 @@ def validate_document(document: Any) -> list[str]:
             unknown = sorted(set(settings) - ALLOWED_SETTINGS)
             if unknown:
                 errors.append(f"{prefix}.settings contains unsupported keys: {', '.join(unknown)}")
-            if "renderer" in settings and settings["renderer"] not in RENDERERS:
+            if "renderer" in settings and (not isinstance(settings["renderer"], str) or settings["renderer"] not in RENDERERS):
                 errors.append(f"{prefix}.settings.renderer is unsupported")
-            if "translationLayer" in settings and settings["translationLayer"] not in TRANSLATORS:
+            if "translationLayer" in settings and (not isinstance(settings["translationLayer"], str) or settings["translationLayer"] not in TRANSLATORS):
                 errors.append(f"{prefix}.settings.translationLayer is unsupported")
             scale = settings.get("resolutionScale")
             if scale is not None and (isinstance(scale, bool) or not isinstance(scale, (int, float)) or not 0.5 <= scale <= 2.0):
@@ -60,7 +60,7 @@ def validate_document(document: Any) -> list[str]:
             limit = settings.get("frameLimit")
             if limit is not None and (isinstance(limit, bool) or not isinstance(limit, int) or not 0 <= limit <= 240):
                 errors.append(f"{prefix}.settings.frameLimit must be an integer from 0 to 240")
-            if "box64Preset" in settings and settings["box64Preset"] not in BOX64_PRESETS:
+            if "box64Preset" in settings and (not isinstance(settings["box64Preset"], str) or settings["box64Preset"] not in BOX64_PRESETS):
                 errors.append(f"{prefix}.settings.box64Preset is unsupported")
         evidence = profile.get("evidence")
         if not isinstance(evidence, list):

@@ -35,6 +35,12 @@ class DeviceMatrixTests(unittest.TestCase):
                "evidence": [], "notes": "Claims tested without evidence."}]}
         self.assertTrue(any("requires device-test evidence" in e for e in validate_devices(doc)))
 
+    def test_malformed_status_does_not_crash(self):
+        doc = {"schemaVersion": 1, "devices": [{"id": "target", "name": "Target",
+               "soc": "SoC", "gpu": "Mali", "android": "Android", "status": [],
+               "evidence": [], "notes": "Malformed status."}]}
+        self.assertTrue(validate_devices(doc))
+
 
 class RuntimeCatalogTests(unittest.TestCase):
     def test_empty_metadata_catalog_is_valid(self):
@@ -46,6 +52,12 @@ class RuntimeCatalogTests(unittest.TestCase):
                    "license": "MIT", "status": "checksum-present", "sha256": "bad"}
         errors = validate_runtimes({"schemaVersion": 1, "packages": [package]})
         self.assertTrue(any("64 hexadecimal" in e for e in errors))
+
+    def test_malformed_enum_types_do_not_crash(self):
+        package = {"id": "runtime", "name": "Runtime", "kind": [], "version": "1",
+                   "architecture": {}, "sourceUrl": "https://example.com/runtime",
+                   "license": "MIT", "status": []}
+        self.assertTrue(validate_runtimes({"schemaVersion": 1, "packages": [package]}))
 
 
 class GameProfileTests(unittest.TestCase):
@@ -63,6 +75,11 @@ class GameProfileTests(unittest.TestCase):
                    "settings": {"renderer": "system", "frameLimit": 60}, "evidence": []}
         errors = validate_profiles({"schemaVersion": 1, "profiles": [profile]})
         self.assertTrue(any("require HTTPS evidence" in e for e in errors))
+
+    def test_malformed_enum_values_do_not_crash(self):
+        profile = {"id": "p2", "name": "Malformed", "executable": "game.exe", "status": [],
+                   "settings": {"renderer": [], "translationLayer": {}, "box64Preset": []}, "evidence": []}
+        self.assertTrue(validate_profiles({"schemaVersion": 1, "profiles": [profile]}))
 
 
 if __name__ == "__main__":

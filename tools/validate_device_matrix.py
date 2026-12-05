@@ -41,7 +41,7 @@ def validate_document(document: Any) -> list[str]:
                 errors.append(f"{prefix}.id duplicates '{device_id}'")
             seen.add(device_id)
         status = device.get("status")
-        if status not in STATUSES:
+        if not isinstance(status, str) or status not in STATUSES:
             errors.append(f"{prefix}.status must be one of {', '.join(sorted(STATUSES))}")
         evidence = device.get("evidence")
         if not isinstance(evidence, list):
@@ -65,7 +65,7 @@ def validate_document(document: Any) -> list[str]:
                     errors.append(f"{ep}.date is required for device-test evidence")
         if status == "tested" and not device_test:
             errors.append(f"{prefix}: status 'tested' requires device-test evidence")
-        if status in {"untested", "reference-only"} and device_test:
+        if isinstance(status, str) and status in {"untested", "reference-only"} and device_test:
             errors.append(f"{prefix}: {status} cannot include device-test evidence")
         if status == "partial" and not evidence:
             errors.append(f"{prefix}: status 'partial' requires at least one evidence item")

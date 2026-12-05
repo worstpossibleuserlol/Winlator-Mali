@@ -39,12 +39,14 @@ def validate_document(document: Any) -> list[str]:
             if package_id in seen:
                 errors.append(f"{prefix}.id duplicates '{package_id}'")
             seen.add(package_id)
-        if package.get("kind") not in KINDS:
+        kind = package.get("kind")
+        if not isinstance(kind, str) or kind not in KINDS:
             errors.append(f"{prefix}.kind is unsupported")
-        if package.get("architecture") not in ARCHES:
+        architecture = package.get("architecture")
+        if not isinstance(architecture, str) or architecture not in ARCHES:
             errors.append(f"{prefix}.architecture is unsupported")
         status = package.get("status")
-        if status not in STATUSES:
+        if not isinstance(status, str) or status not in STATUSES:
             errors.append(f"{prefix}.status is unsupported")
         source = package.get("sourceUrl")
         parsed = urlparse(source) if isinstance(source, str) else None
