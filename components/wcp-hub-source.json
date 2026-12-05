@@ -8,8 +8,8 @@
   "licenseStatus": "NOASSERTION",
   "importMode": "external-reference-only",
   "notes": [
-    "Not connected to the Android app.",
-    "Validate hashes, ABI, architecture, version, and provenance before installing packages.",
-    "Do not redistribute upstream data or binaries until licensing has been reviewed."
+    "This feed is not connected to the Android app.",
+    "Do not install packages without validating hashes, ABI, architecture, version, and provenance.",
+    "Do not redistribute upstream catalogue contents or binaries until licensing has been reviewed."
   ]
 }

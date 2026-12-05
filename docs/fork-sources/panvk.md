@@ -1,13 +1,26 @@
-# PanVK source reference
+# PanVK for Mali source reference
 
-Pinned to [JimVulkan/mali-panvk](https://github.com/JimVulkan/mali-panvk), commit `58f2c55854bd48b18df756edb11f187af9cd2fde` (MIT).
+Pinned source: JimVulkan/mali-panvk (upstream repository)
 
-The pinned README describes a PanVK Android port using the existing Arm kbase kernel driver. Its support table includes Bifrost, first-generation Valhall, and Valhall / fifth-generation CSF families.
+- Branch: main
+- Pinned commit: 58f2c55854bd48b18df756edb11f187af9cd2fde
+- Repository license: MIT
 
-Mali-G610 is listed in the architecture table but explicitly marked untested. Therefore:
-- keep the OEM driver as default;
-- do not auto-select PanVK for G610;
-- verify ABI, Android linker compatibility, Vulkan extensions, and renderer stability on each device;
-- preserve logs and an OEM-driver fallback.
+## Compatibility facts from the pinned source
 
-No driver binary is bundled and no UI files are changed.
+The project describes a PanVK port for Android's existing Arm kbase driver. Its support table includes Bifrost, first-generation Valhall, and Valhall / fifth-generation command-stream-front-end GPUs.
+
+For Mali-G610:
+- Architecture family: Valhall / CSF, as grouped by the source support table.
+- Architecture listing: present in the source support row.
+- Device test status: **untested** in the pinned README.
+- Winlator Mali default: retain the device's OEM driver; PanVK is experimental and must not be auto-selected.
+
+## Runtime integration requirements
+
+- Verify the driver package ABI and Android linker compatibility.
+- Detect Vulkan availability and extensions from the actual runtime, not from static model strings.
+- Preserve driver logs and expose a safe fallback to the vendor driver.
+- Benchmark and test on each target GPU before changing any compatibility label.
+
+No APK driver binary is bundled. No custom Mali driver is enabled by this metadata.

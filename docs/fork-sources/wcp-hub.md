@@ -1,11 +1,20 @@
-# Winlator WCP Hub source reference
+# WCP component catalogue source reference
 
-Pinned to [Arihany/WinlatorWCPHub](https://github.com/Arihany/WinlatorWCPHub), commit `20889bb06a0d80db0056bdb1923012bffcbc3e7f`.
+Pinned source: Arihany/WinlatorWCPHub (upstream repository)
 
-This reference branch adds a WCP catalogue source manifest and an offline validator. It does not download, install, or bundle runtime packages.
+- Branch: main
+- Pinned commit: 20889bb06a0d80db0056bdb1923012bffcbc3e7f
+- Repository license metadata: **NOASSERTION** (no declared SPDX license was available during review).
 
-The upstream repository has no declared SPDX license at the pinned revision (NOASSERTION). Keep it as an external reference until licensing is clarified; do not copy or redistribute its scripts, binaries, or catalogue data.
+## Feature
 
-Before any installer is implemented, validate hashes, signatures, ABI, architecture, version compatibility, and upstream release provenance. Package presence does not imply device support.
+A source-aware WCP component catalogue for packages such as DXVK, FEXCore and VKD3D-Proton. The pinned source metadata is recorded in components/wcp-hub-source.json. The local validator catches malformed entries, duplicate records and URLs that are not direct HTTPS GitHub release assets.
 
-No UI files are changed.
+## Boundaries
+
+- This is an external reference; the catalogue is not connected to the Android app.
+- The validator accepts a local catalogue supplied by the user and performs no network requests.
+- It does not download, verify, install or bundle runtime binaries.
+- Verify package hashes, signatures, ABI, architecture, version compatibility and release provenance before implementing an installer.
+- The upstream source had no declared SPDX license at the pinned revision. Do not copy or redistribute scripts, binaries or catalogue contents until licensing is clarified.
+- Package availability does not imply device compatibility.
