@@ -10,3 +10,9 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/guna-winlator-mali"]
+	path = references/forks/guna-winlator-mali
+	url = https://github.com/GunaCharanTeja/WinlatorMali.git
+	branch = bionic-mali-1.2
+	shallow = true
