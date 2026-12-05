@@ -29,7 +29,10 @@ The release branch combines the reviewed fork references, selected Bannerlator a
 - The complete Bannerlator app is pinned as the `app` submodule at `8b118469563c46304eb23f6015e311d906aa3604`.
 - The other selected fork references remain under `references/forks/`; their code is not indiscriminately copied into the app.
 - Steam Library and Epic Library/store features are present in the selected app source.
-- Mali-G610 device metadata and compatibility checks are included; custom drivers remain disabled by default.
+- tools/mali_gpu_report.py provides a read-only, no-root graphics inventory for Android shell environments.
+- mali/device-profiles/infinix-x6887-g610-mc2.json records the X6887 target while keeping the OEM driver as default.
+- mali/compatibility/g610-test-matrix.json tracks eight tests; tools/validate_mali_test_matrix.py requires matching device evidence for pass/fail results.
+- Custom drivers remain disabled by default; these tools do not claim to be an in-app diagnostics screen.
 - The Infinix Note Edge X6887 remains `untested`.
 
 ## Safety and compatibility boundaries

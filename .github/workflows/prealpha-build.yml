@@ -1,6 +1,7 @@
 name: Winlator Mali 1.0.0 Pre-Alpha Build
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - release/1.0.0-pre-alpha
@@ -44,7 +45,16 @@ jobs:
         ref: ${{ github.ref }}
         fetch-depth: 1
 
-    - name: Checkout pinned Bannerlator app source
+    - name: Run Mali diagnostic and compatibility checks
+      working-directory: source
+      run: |
+        set -euo pipefail
+        python3 -m compileall -q tools tests
+        python3 -m unittest discover -s tests -v
+        python3 tools/validate_mali_test_matrix.py
+        python3 -c 'import json; p=json.load(open("mali/device-profiles/infinix-x6887-g610-mc2.json", encoding="utf-8")); assert p["validation"]["status"] == "untested"; assert p["graphicsDefaults"]["driver"] == "oem-system"'
+
+    - name: Checkout pinned upstream app source
       uses: actions/checkout@v4
       with:
         repository: The412Banner/Bannerlator
@@ -62,8 +72,19 @@ jobs:
     - name: Set up Gradle (dependency + build cache)
       uses: gradle/actions/setup-gradle@v4
 
-    - name: Apply Winlator Mali identity and original Winlator icon
+    - name: Apply Winlator Mali identity, UI text, and original Winlator icon
       run: python3 ../source/scripts/prepare_prealpha.py
+
+    - name: Verify Winlator Mali display branding
+      run: |
+        set -euo pipefail
+        DECK=app/src/main/java/com/winlator/star/ui/deck/DeckOnboarding.kt
+        grep -F '"Welcome to Winlator Mali"' "$DECK"
+        grep -F '"Set up Winlator Mali"' "$DECK"
+        if grep -E 'Welcome to Bannerlator|Set up Bannerlator|Bannerlator Bionic|Text\("Bannerlator"|val name = "Bannerlator"|BANNERLATOR' "$DECK" app/src/main/res/values/strings.xml app/src/main/res/values*/strings_lab.xml; then
+          echo "::error::old app branding remains in visible app text"
+          exit 1
+        fi
 
     # Not every runner image has NDK 26.1.10909125. Restored everywhere, saved only on main: a
     # 620 MB copy per branch pushed the repo's Actions cache over its 10 GB limit. cmake 3.22.1 is
@@ -696,42 +717,19 @@ jobs:
         grep -F "versionCode='1000'" dist/badging.txt
         grep -F "versionName='1.0.0 Pre-Alpha'" dist/badging.txt
 
-    - name: Package requested ZIP
+    - name: Print APK size and SHA-256
       run: |
         set -euo pipefail
-        APK="app/build/outputs/apk/standard/release/Winlator_Mali_1.0.0.apk"
-        mkdir -p dist package
-        cp "$APK" dist/Winlator_Mali_1.0.0.apk
-        cp "$APK" package/Winlator_Mali_1.0.0.apk
-        cp ../source/docs/BRANCH_INDEX.md package/BRANCH_INDEX.md
-        cp ../source/docs/releases/1.0.0-pre-alpha.md package/RELEASE_NOTES.md
-        cp ../source/.gitmodules package/SOURCE_SUBMODULES.txt
-        cat > package/README.txt <<'EOF'
-        Winlator Mali 1.0.0 Pre-Alpha
+        APK=app/build/outputs/apk/standard/release/Winlator_Mali_1.0.0.apk
+        test -s "$APK"
+        stat -c 'APK size: %s bytes' "$APK"
+        sha256sum "$APK"
 
-        Package: com.winlator.mali
-        Version name: 1.0.0 Pre-Alpha
-        Version code: 1000
-
-        This ZIP contains Winlator_Mali_1.0.0.apk and the release/source-reference notes.
-        The selected application source includes Steam Library and Epic Games Library/store
-        features inherited from the pinned Bannerlator source.
-
-        Mali-G610 / Infinix Note Edge compatibility is not yet device-tested. The OEM
-        graphics driver remains the default; experimental PanVK references are not bundled
-        or automatically installed.
-        EOF
-        (cd package && zip -9 ../dist/Winlator_Mali_1.0.0.zip Winlator_Mali_1.0.0.apk README.txt RELEASE_NOTES.md BRANCH_INDEX.md SOURCE_SUBMODULES.txt)
-        unzip -t dist/Winlator_Mali_1.0.0.zip
-        sha256sum dist/Winlator_Mali_1.0.0.apk dist/Winlator_Mali_1.0.0.zip
-
-    - name: Upload APK and ZIP artifacts
+    - name: Upload the single APK artifact
       uses: actions/upload-artifact@v4
       with:
         name: Winlator_Mali_1.0.0
-        path: |
-          app/dist/Winlator_Mali_1.0.0.apk
-          app/dist/Winlator_Mali_1.0.0.zip
+        path: app/dist/Winlator_Mali_1.0.0.apk
         if-no-files-found: error
         retention-days: 14
 
@@ -745,6 +743,5 @@ jobs:
         body_path: source/docs/releases/1.0.0-pre-alpha.md
         files: |
           app/dist/Winlator_Mali_1.0.0.apk
-          app/dist/Winlator_Mali_1.0.0.zip
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

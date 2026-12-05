@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" width="376" height="128" alt="Winlator" />
+  <img src="logo.png" width="376" height="128" alt="Winlator Mali" />
 </p>
 
 # Winlator Mali
@@ -13,7 +13,9 @@
 - Epic Games sign-in, Epic catalog/store, owned-game sync and dedicated Epic Library.
 - Upstream GOG and Amazon integrations where supported by the selected source.
 - Wine/Proton, Box64/ARM64EC, DXVK/VKD3D, X11/Wayland and Mali/PanVK settings surfaces inherited from the full selected app source.
-- Mali diagnostics, a Mali-G610 MC2 target profile and an evidence-gated compatibility test matrix.
+- A read-only Mali graphics inventory script that records Android build properties, GLES renderer details and visible GPU-driver candidates without root.
+- An Infinix X6887 / Dimensity 7100 / Mali-G610 MC2 device profile, with the OEM driver as default and no assumed Vulkan support.
+- An eight-test G610 compatibility matrix and validator requiring matching real-device evidence before a result can be marked passed or failed.
 - Selected fork source references collected in `references/forks/` and described in the branch index.
 
 ## Release
@@ -22,9 +24,16 @@
 - Package: `com.winlator.mali`
 - Version: `1.0.0 Pre-Alpha`
 - APK: `Winlator_Mali_1.0.0.apk`
-- ZIP: `Winlator_Mali_1.0.0.zip`
 
-The build workflow rebrands the pinned Bannerlator app source, applies the original Winlator launcher icon, and packages the standard ARM64 release variant. The ZIP includes the APK and release/source-reference notes.
+The release workflow rebuilds the pinned ARM64 app source with Winlator Mali branding, verifies the package ID, version, label and APK signature, then publishes one direct APK asset. GitHub Actions may wrap its downloadable artifact in a transport ZIP, but that artifact contains only the APK—there is no project ZIP inside it.
+
+## Mali diagnostic tools
+
+`tools/mali_gpu_report.py` is a repository-side read-only inventory tool for environments that expose Android `getprop` and `dumpsys SurfaceFlinger`. It is not an in-app screen and does not run a Vulkan conformance test. The profile and test matrix are metadata and evidence-tracking tools; they do not change the APK's driver selection.
+
+## Build from GitHub Actions
+
+Open **Actions → Winlator Mali 1.0.0 Pre-Alpha Build → Run workflow**, select `release/1.0.0-pre-alpha`, and start the run. The workflow uploads a single `.apk` file and publishes the same direct APK asset on the pre-release.
 
 ## Mali compatibility status
 
@@ -36,6 +45,6 @@ The complete app source is pinned to [The412Banner/Bannerlator](https://github.c
 
 ## Build
 
-The release branch's GitHub Actions workflow builds the pinned app source using its ARM64 native build pipeline, verifies the APK package identity and signature, and publishes both requested files as a pre-release.
+The release branch's GitHub Actions workflow can run on push or manually. It runs the Mali metadata/unit checks, builds the ARM64 app, verifies its identity and signature, reports the APK SHA-256, and publishes only `Winlator_Mali_1.0.0.apk`.
 
-This is a pre-alpha build. Successful host-side checks do not prove compatibility with a specific Mali phone or Windows game.
+This is a pre-alpha build. Successful host-side checks do not prove compatibility with a specific Mali phone or Windows game. User-facing app labels and localized help copy are rebranded at build time; legacy internal folder names, service identifiers and upstream license attribution are deliberately preserved.
