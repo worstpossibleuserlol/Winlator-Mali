@@ -763,66 +763,66 @@ jobs:
         test -z "$BAD" || { echo "::error::libfakeinput.so exports transport symbols: $BAD"; exit 1; }
         echo "libfakeinput.so: no transport exports, dependencies unchanged"
 
-    - name: Get version info
-      run: |
-        echo "SHORT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
-        echo "VERSION=$(grep versionName app/build.gradle | head -1 | cut -d '"' -f 2)" >> $GITHUB_ENV
-        echo "BUILD_DATE=$(date +'%Y%m%d')" >> $GITHUB_ENV
-
     - name: Name Winlator Mali APK
       run: |
         set -euo pipefail
         APK_DIR="app/build/outputs/apk/standard/release"
-        test -s "$APK_DIR/app-standard-release.apk"
-        mv "$APK_DIR/app-standard-release.apk" "$    - name: Verify APK signature and package identity
+        SOURCE_APK="$APK_DIR/app-standard-release.apk"
+        DEST_APK="$APK_DIR/Winlator_Mali_1.0.0.apk"
+        test -s "$SOURCE_APK"
+        mv "$SOURCE_APK" "$DEST_APK"
+        test -s "$DEST_APK"
+
+    - name: Verify APK signature and app identity
       run: |
         set -euo pipefail
         APK="app/build/outputs/apk/standard/release/Winlator_Mali_1.0.0.apk"
-        test -s "$APK"
-        BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+        BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
+        test -x "$BT/apksigner"
         "$BT/apksigner" verify --verbose "$APK"
-        mkdir -p ../dist
-        "$BT/aapt" dump badging "$APK" | tee ../dist/badging.txt
-        grep -F "package: name='com.winlator.mali'" ../dist/badging.txt
-        grep -F "application-label:'Winlator Mali'" ../dist/badging.txt
-        grep -F "versionName='1.0.0 Pre-Alpha'" ../dist/badging.txt
+        mkdir -p dist
+        "$BT/aapt" dump badging "$APK" | tee dist/badging.txt
+        grep -F "package: name='com.winlator.mali'" dist/badging.txt
+        grep -F "application-label:'Winlator Mali'" dist/badging.txt
+        grep -F "versionCode='1000'" dist/badging.txt
+        grep -F "versionName='1.0.0 Pre-Alpha'" dist/badging.txt
 
     - name: Package requested ZIP
       run: |
         set -euo pipefail
         APK="app/build/outputs/apk/standard/release/Winlator_Mali_1.0.0.apk"
-        mkdir -p ../dist ../package
-        cp "$APK" ../dist/Winlator_Mali_1.0.0.apk
-        cp "$APK" ../package/Winlator_Mali_1.0.0.apk
-        cp ../source/docs/BRANCH_INDEX.md ../package/BRANCH_INDEX.md
-        cp ../source/docs/releases/1.0.0-pre-alpha.md ../package/RELEASE_NOTES.md
-        cp ../source/.gitmodules ../package/SOURCE_SUBMODULES.txt
-        cat > ../package/README.txt <<'EOF'
+        mkdir -p dist package
+        cp "$APK" dist/Winlator_Mali_1.0.0.apk
+        cp "$APK" package/Winlator_Mali_1.0.0.apk
+        cp ../source/docs/BRANCH_INDEX.md package/BRANCH_INDEX.md
+        cp ../source/docs/releases/1.0.0-pre-alpha.md package/RELEASE_NOTES.md
+        cp ../source/.gitmodules package/SOURCE_SUBMODULES.txt
+        cat > package/README.txt <<'EOF'
         Winlator Mali 1.0.0 Pre-Alpha
-        
+
         Package: com.winlator.mali
         Version name: 1.0.0 Pre-Alpha
         Version code: 1000
-        
+
         This ZIP contains Winlator_Mali_1.0.0.apk and the release/source-reference notes.
         The selected application source includes Steam Library and Epic Games Library/store
         features inherited from the pinned Bannerlator source.
-        
+
         Mali-G610 / Infinix Note Edge compatibility is not yet device-tested. The OEM
         graphics driver remains the default; experimental PanVK references are not bundled
         or automatically installed.
         EOF
-        (cd ../package && zip -9 ../dist/Winlator_Mali_1.0.0.zip Winlator_Mali_1.0.0.apk README.txt RELEASE_NOTES.md BRANCH_INDEX.md SOURCE_SUBMODULES.txt)
-        unzip -t ../dist/Winlator_Mali_1.0.0.zip
-        sha256sum ../dist/Winlator_Mali_1.0.0.apk ../dist/Winlator_Mali_1.0.0.zip
+        (cd package && zip -9 ../dist/Winlator_Mali_1.0.0.zip Winlator_Mali_1.0.0.apk README.txt RELEASE_NOTES.md BRANCH_INDEX.md SOURCE_SUBMODULES.txt)
+        unzip -t dist/Winlator_Mali_1.0.0.zip
+        sha256sum dist/Winlator_Mali_1.0.0.apk dist/Winlator_Mali_1.0.0.zip
 
     - name: Upload APK and ZIP artifacts
       uses: actions/upload-artifact@v4
       with:
         name: Winlator_Mali_1.0.0
         path: |
-          dist/Winlator_Mali_1.0.0.apk
-          dist/Winlator_Mali_1.0.0.zip
+          app/dist/Winlator_Mali_1.0.0.apk
+          app/dist/Winlator_Mali_1.0.0.zip
         if-no-files-found: error
         retention-days: 14
 
@@ -835,7 +835,7 @@ jobs:
         make_latest: false
         body_path: source/docs/releases/1.0.0-pre-alpha.md
         files: |
-          dist/Winlator_Mali_1.0.0.apk
-          dist/Winlator_Mali_1.0.0.zip
+          app/dist/Winlator_Mali_1.0.0.apk
+          app/dist/Winlator_Mali_1.0.0.zip
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

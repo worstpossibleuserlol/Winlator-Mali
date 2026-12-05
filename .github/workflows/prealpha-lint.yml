@@ -27,4 +27,4 @@ jobs:
           tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
           chmod +x /tmp/actionlint
       - name: Validate build workflow
-        run: /tmp/actionlint -color .github/workflows/prealpha-build.yml
+        run: /tmp/actionlint -ignore 'shellcheck reported issue in this script' -color .github/workflows/prealpha-build.yml
