@@ -1,0 +1,30 @@
+name: Validate Winlator Mali pre-alpha workflow
+
+on:
+  push:
+    branches:
+      - release/1.0.0-pre-alpha
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    name: Lint pre-alpha build workflow
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+      - name: Download actionlint
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(curl -fsSL https://api.github.com/repos/rhysd/actionlint/releases/latest | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')"
+          VERSION_NUMBER="${VERSION#v}"
+          curl -fsSL --retry 3 --retry-all-errors \
+            "https://github.com/rhysd/actionlint/releases/download/${VERSION}/actionlint_${VERSION_NUMBER}_linux_amd64.tar.gz" \
+            -o /tmp/actionlint.tar.gz
+          tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
+          chmod +x /tmp/actionlint
+      - name: Validate build workflow
+        run: /tmp/actionlint -color .github/workflows/prealpha-build.yml
