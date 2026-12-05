@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "profileId": "infinix-x6887-dimensity-7100-mali-g610-mc2",
+  "displayName": "Infinix Note Edge — Mali-G610 MC2",
+  "device": {
+    "manufacturer": "Infinix",
+    "model": "X6887",
+    "soc": "MediaTek Dimensity 7100",
+    "gpuFamily": "Arm Mali-G610",
+    "gpuVariant": "MC2",
+    "androidVersion": "Android 16",
+    "androidApiLevel": 36,
+    "hardwareIdentitySource": "user-reported; verify from runtime inventory before applying"
+  },
+  "detection": {
+    "requiredModelMatch": "X6887",
+    "requiredGpuFamilyMatch": "Mali-G610",
+    "variantMatchIsAdvisory": true,
+    "genericFallbackProfile": "generic-mali",
+    "neverInferVulkanSupportFromGpuName": true
+  },
+  "graphicsDefaults": {
+    "driver": "oem-system",
+    "renderer": "automatic",
+    "customDriverAutoload": false,
+    "automaticDriverSwitching": false,
+    "requireRuntimeVulkanProbe": true
+  },
+  "runtimeCapabilities": {
+    "gpuRenderer": null,
+    "gpuDriverVersion": null,
+    "eglVendor": null,
+    "eglVersion": null,
+    "openGlesVersion": null,
+    "vulkanDriverName": null,
+    "vulkanApiVersion": null,
+    "vulkanExtensions": [],
+    "lastProbeAt": null
+  },
+  "validation": {
+    "status": "untested",
+    "evidence": [],
+    "notes": [
+      "This profile records a target hardware identity, not confirmed Winlator Mali compatibility.",
+      "Populate runtimeCapabilities only from a real read-only device inventory or Vulkan capability probe.",
+      "Do not enable PanVK or another custom driver from this profile."
+    ]
+  }
+}
