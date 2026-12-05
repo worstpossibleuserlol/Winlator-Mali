@@ -10,3 +10,9 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/panvk-faux123-driver-ace"]
+	path = references/forks/panvk-faux123-driver-ace
+	url = https://github.com/faux123/panvk-faux123-driver-ace.git
+	branch = main
+	shallow = true
