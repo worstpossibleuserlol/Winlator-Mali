@@ -52,6 +52,7 @@ jobs:
         python3 -m compileall -q tools tests
         python3 -m unittest discover -s tests -v
         python3 tools/validate_mali_test_matrix.py
+        python3 tools/validate_mali_driver_matrix.py
         python3 -c 'import json; p=json.load(open("mali/device-profiles/infinix-x6887-g610-mc2.json", encoding="utf-8")); assert p["validation"]["status"] == "untested"; assert p["graphicsDefaults"]["driver"] == "oem-system"'
 
     - name: Checkout pinned upstream app source
@@ -79,9 +80,10 @@ jobs:
       run: |
         set -euo pipefail
         DECK=app/src/main/java/com/winlator/star/ui/deck/DeckOnboarding.kt
+        UI=app/src/main/java/com/winlator/star/ui
         grep -F '"Welcome to Winlator Mali"' "$DECK"
         grep -F '"Set up Winlator Mali"' "$DECK"
-        if grep -E 'Welcome to Bannerlator|Set up Bannerlator|Bannerlator Bionic|Text\("Bannerlator"|val name = "Bannerlator"|BANNERLATOR' "$DECK" app/src/main/res/values/strings.xml app/src/main/res/values*/strings_lab.xml; then
+        if grep -R -n --include='*.kt' --include='*.java' --exclude='FmOps.kt' 'Bannerlator' "$UI" app/src/main/java/com/winlator/star/MainActivity.kt app/src/main/res/values/strings.xml app/src/main/res/values*/strings_lab.xml; then
           echo "::error::old app branding remains in visible app text"
           exit 1
         fi
@@ -711,6 +713,9 @@ jobs:
         test -x "$BT/apksigner"
         "$BT/apksigner" verify --verbose "$APK"
         mkdir -p dist
+        cp "$APK" dist/Winlator_Mali_1.0.0.apk
+        cmp -s "$APK" dist/Winlator_Mali_1.0.0.apk
+        test -s dist/Winlator_Mali_1.0.0.apk
         "$BT/aapt" dump badging "$APK" | tee dist/badging.txt
         grep -F "package: name='com.winlator.mali'" dist/badging.txt
         grep -F "application-label:'Winlator Mali'" dist/badging.txt
@@ -752,6 +757,7 @@ jobs:
         tag_name: v1.0.0-pre-alpha
         name: Winlator Mali 1.0.0 Pre-Alpha
         prerelease: true
+        overwrite_files: true
         make_latest: false
         body_path: source/docs/releases/1.0.0-pre-alpha.md
         files: |
