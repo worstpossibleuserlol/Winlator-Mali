@@ -798,20 +798,20 @@ jobs:
         cp ../source/docs/releases/1.0.0-pre-alpha.md ../package/RELEASE_NOTES.md
         cp ../source/.gitmodules ../package/SOURCE_SUBMODULES.txt
         cat > ../package/README.txt <<'EOF'
-Winlator Mali 1.0.0 Pre-Alpha
-
-Package: com.winlator.mali
-Version name: 1.0.0 Pre-Alpha
-Version code: 1000
-
-This ZIP contains Winlator_Mali_1.0.0.apk and the release/source-reference notes.
-The selected application source includes Steam Library and Epic Games Library/store
-features inherited from the pinned Bannerlator source.
-
-Mali-G610 / Infinix Note Edge compatibility is not yet device-tested. The OEM
-graphics driver remains the default; experimental PanVK references are not bundled
-or automatically installed.
-EOF
+        Winlator Mali 1.0.0 Pre-Alpha
+        
+        Package: com.winlator.mali
+        Version name: 1.0.0 Pre-Alpha
+        Version code: 1000
+        
+        This ZIP contains Winlator_Mali_1.0.0.apk and the release/source-reference notes.
+        The selected application source includes Steam Library and Epic Games Library/store
+        features inherited from the pinned Bannerlator source.
+        
+        Mali-G610 / Infinix Note Edge compatibility is not yet device-tested. The OEM
+        graphics driver remains the default; experimental PanVK references are not bundled
+        or automatically installed.
+        EOF
         (cd ../package && zip -9 ../dist/Winlator_Mali_1.0.0.zip Winlator_Mali_1.0.0.apk README.txt RELEASE_NOTES.md BRANCH_INDEX.md SOURCE_SUBMODULES.txt)
         unzip -t ../dist/Winlator_Mali_1.0.0.zip
         sha256sum ../dist/Winlator_Mali_1.0.0.apk ../dist/Winlator_Mali_1.0.0.zip
