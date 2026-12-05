@@ -112,6 +112,78 @@ def main() -> None:
     ])
     patch_file(app_root, "java/com/winlator/star/ui/simple/LabCommunityPages.kt", [('listOf("BANNERLATOR")', 'listOf("COMMUNITY")', 1, "community source badge")])
     patch_file(app_root, "java/com/winlator/star/ui/screens/LogManagerScreen.kt", [("Bannerlator", "Winlator Mali", 10, "log manager descriptions")])
+    patch_file(app_root, "java/com/winlator/star/MainActivity.kt", [
+        ('text = "Bannerlator Bionic"', 'text = "Winlator Mali"', 1, "splash/app title"),
+        ('AboutRow("The412Banner",    "Bannerlator")', 'AboutRow("The412Banner",    "Winlator Mali")', 1, "About attribution label"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/deck/DeckInGame.kt", [
+        ("The game closes and Bannerlator saves and syncs as usual.", "The game closes and Winlator Mali saves and syncs as usual.", 1, "Deck exit confirmation"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/deck/LabInGamePerf.kt", [
+        ("Bannerlator asked for", "Winlator Mali asked for", 1, "refresh-rate explanation"),
+        ('"Classic Bannerlator overlay."', '"Classic Winlator Mali overlay."', 1, "classic overlay description"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/screens/GamesWallScreen.kt", [
+        ('"Bannerlator"', '"Winlator Mali"', 1, "logged-out identity"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/screens/XmbAddGameDialogs.kt", [
+        ("Bannerlator's Steam store", "Winlator Mali's Steam library", 2, "XMB Steam library copy"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/screens/GameActionsHost.kt", [
+        ("Bannerlator's Steam store", "Winlator Mali's Steam library", 2, "game action library copy"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/simple/SimpleLayouts.kt", [
+        ('Text("Bannerlator"', 'Text("Winlator Mali"', 1, "Simple layout header"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/simple/LabContents.kt", [
+        ('Downloads › bannerlator (default)', 'Downloads › Winlator Mali (legacy folder)', 1, "save-folder label"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/simple/LabContentsLinux.kt", [
+        ('"Bannerlator Proton (ARM64)"', '"Winlator Mali Proton (ARM64)"', 1, "Proton list label"),
+    ])
+    patch_file(app_root, "java/com/winlator/star/ui/screens/XmbGameTools.kt", [
+        ("in Download/Bannerlator/game saves yet.", "in Winlator Mali's legacy game-saves folder yet.", 1, "backup empty-state label"),
+    ])
+
+    # Replace the old display brand throughout the Android UI source tree.
+    # FmOps is excluded because its second occurrence is the on-disk legacy folder name.
+    ui_root = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "ui"
+    if not ui_root.is_dir():
+        raise SystemExit(f"Android UI source directory is missing: {ui_root}")
+    changed_ui_files = 0
+    changed_ui_terms = 0
+    preserved_path_file = (ui_root / "files" / "FmOps.kt").resolve()
+    for source_file in ui_root.rglob("*"):
+        if not source_file.is_file() or source_file.suffix not in {".kt", ".java"}:
+            continue
+        if source_file.resolve() == preserved_path_file:
+            continue
+        source_text = source_file.read_text(encoding="utf-8")
+        count = source_text.count("Bannerlator")
+        if count:
+            changed_ui_files += 1
+            changed_ui_terms += count
+            source_file.write_text(source_text.replace("Bannerlator", "Winlator Mali"), encoding="utf-8")
+
+    # Check the folder tile label changed without moving the legacy data directory.
+    fm_ops = preserved_path_file.read_text(encoding="utf-8")
+    expected_fm = 'Triple("Winlator Mali", HomeIcons.folder, File(internal, "Bannerlator"))'
+    if fm_ops.count(expected_fm) != 1:
+        raise SystemExit("legacy file-manager folder path or display label changed unexpectedly")
+    fm_ops_hits = [line.strip() for line in fm_ops.splitlines() if "Bannerlator" in line]
+    if len(fm_ops_hits) != 1:
+        raise SystemExit("unexpected old-brand references in file-manager code")
+
+    remaining_ui = []
+    for source_file in ui_root.rglob("*"):
+        if not source_file.is_file() or source_file.suffix not in {".kt", ".java"}:
+            continue
+        if source_file.resolve() == preserved_path_file:
+            continue
+        if "Bannerlator" in source_file.read_text(encoding="utf-8"):
+            remaining_ui.append(source_file.relative_to(ui_root).as_posix())
+    if remaining_ui:
+        raise SystemExit("visible UI branding remains in: " + ", ".join(remaining_ui))
 
     # Keep legacy internal folder names, service IDs and upstream source attribution unchanged.
     icon_root = source_root / "branding" / "winlator-icon" / "app" / "src" / "main" / "res"
@@ -136,6 +208,8 @@ def main() -> None:
     print("  versionName: 1.0.0 Pre-Alpha")
     print(f"  original Winlator launcher resources copied: {copied}")
     print(f"  localized resource files rebranded: {translated_files} ({translated_terms} text matches)")
+    print(f"  additional UI files rebranded: {changed_ui_files} ({changed_ui_terms} text matches)")
+    print("  visible UI branding audit: passed (legacy storage path preserved)")
     print("  visible UI headings, help text, and app links rebranded")
 
 
