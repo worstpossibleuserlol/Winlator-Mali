@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "source": "https://github.com/JimVulkan/mali-panvk",
+  "sourceCommit": "58f2c55854bd48b18df756edb11f187af9cd2fde",
+  "driver": "PanVK",
+  "platform": "Android with Arm kbase kernel driver",
+  "architectureRows": [
+    {
+      "architecture": "Bifrost (job manager)",
+      "examples": ["Mali-G31", "Mali-G51", "Mali-G52", "Mali-G71", "Mali-G72", "Mali-G76"],
+      "deviceTesting": "project reports testing on G76, G72, and G52"
+    },
+    {
+      "architecture": "Valhall first generation (job manager)",
+      "examples": ["Mali-G57", "Mali-G68", "Mali-G77", "Mali-G78"],
+      "deviceTesting": "project reports testing on listed examples"
+    },
+    {
+      "architecture": "Valhall / fifth generation with CSF",
+      "examples": ["Mali-G610", "Mali-G710", "Mali-G615", "Mali-G715", "Mali-G720", "Immortalis-G925", "Mali-G1-Ultra"],
+      "deviceTesting": "G720, G925, G1-Ultra and one G615 tester; G610, G710 and G715 marked untested by source README"
+    }
+  ],
+  "policy": {
+    "oemDriverRemainsDefault": true,
+    "panvkIsExperimental": true,
+    "g610AutoEnable": false,
+    "requiresPerDeviceValidation": true
+  }
+}
