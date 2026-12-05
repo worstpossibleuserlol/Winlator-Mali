@@ -10,3 +10,9 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/bannerlator"]
+	path = references/forks/bannerlator
+	url = https://github.com/The412Banner/Bannerlator.git
+	branch = main
+	shallow = true
