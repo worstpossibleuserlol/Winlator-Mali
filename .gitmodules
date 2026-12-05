@@ -10,3 +10,9 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/gamenative-mali"]
+	path = references/forks/gamenative-mali
+	url = https://github.com/faux123/GameNative-Mali.git
+	branch = mali
+	shallow = true
