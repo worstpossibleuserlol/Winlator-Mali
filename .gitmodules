@@ -10,3 +10,9 @@
 	path = gladio
 	url = https://github.com/brunodev85/gladio
 	branch = main
+
+[submodule "references/forks/panvk-kbase-android"]
+	path = references/forks/panvk-kbase-android
+	url = https://github.com/zenithblue-oss/panvk-kbase-android.git
+	branch = main
+	shallow = true
