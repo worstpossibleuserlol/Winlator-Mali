@@ -746,7 +746,8 @@ jobs:
           echo "No obsolete ZIP release asset found."
         fi
 
-    - name: Publish Winlator Mali pre-alpha GitHub release      uses: softprops/action-gh-release@v2
+    - name: Publish Winlator Mali pre-alpha GitHub release
+      uses: softprops/action-gh-release@v2
       with:
         tag_name: v1.0.0-pre-alpha
         name: Winlator Mali 1.0.0 Pre-Alpha
