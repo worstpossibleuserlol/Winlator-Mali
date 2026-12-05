@@ -123,9 +123,6 @@ def main() -> None:
         ("Bannerlator asked for", "Winlator Mali asked for", 1, "refresh-rate explanation"),
         ('"Classic Bannerlator overlay."', '"Classic Winlator Mali overlay."', 1, "classic overlay description"),
     ])
-    patch_file(app_root, "java/com/winlator/star/ui/screens/GamesWallScreen.kt", [
-        ('"Bannerlator"', '"Winlator Mali"', 1, "logged-out identity"),
-    ])
     patch_file(app_root, "java/com/winlator/star/ui/screens/XmbAddGameDialogs.kt", [
         ("Bannerlator's Steam store", "Winlator Mali's Steam library", 2, "XMB Steam library copy"),
     ])
@@ -139,7 +136,7 @@ def main() -> None:
         ('Downloads › bannerlator (default)', 'Downloads › Winlator Mali (legacy folder)', 1, "save-folder label"),
     ])
     patch_file(app_root, "java/com/winlator/star/ui/simple/LabContentsLinux.kt", [
-        ('"Bannerlator Proton (ARM64)"', '"Winlator Mali Proton (ARM64)"', 1, "Proton list label"),
+        ("Bannerlator Proton (ARM64)", "Winlator Mali Proton (ARM64)", 1, "Proton list label"),
     ])
     patch_file(app_root, "java/com/winlator/star/ui/screens/XmbGameTools.kt", [
         ("in Download/Bannerlator/game saves yet.", "in Winlator Mali's legacy game-saves folder yet.", 1, "backup empty-state label"),
