@@ -1,6 +1,6 @@
 # Winlator Mali branch index
 
-All integration branches are based on the clean official Winlator source snapshot unless stated otherwise. `main` is intentionally untouched. The source branches pin one external project each; the combined review branch collects the references and backend-only engineering tools.
+The release branch combines the reviewed fork references, selected Bannerlator app source and Mali-G610 profile/test work. `main` remains untouched.
 
 | Branch | Added source / feature |
 |---|---|
@@ -20,27 +20,26 @@ All integration branches are based on the clean official Winlator source snapsho
 | `integration/panvk-android` | Pinned PanVK Android G610/BCn patch history; experimental, not enabled |
 | `device/mali-g610-profile` | Data-only Infinix X6887 / Dimensity 7100 / Mali-G610 MC2 profile |
 | `test/mali-g610-compatibility` | Evidence-gated compatibility matrix and validator for G610 device tests |
-| `integration/all-selected-forks` | All selected references, diagnostics, evidence validators, profile/catalog scaffolding, and CI |
+| `ui/bannerlator` | Complete Bannerlator app source selected for Deck/Lab/XMB and store/library UI |
+| `integration/all-selected-forks` | Combined fork references, diagnostics, validators, profile/catalog scaffolding and CI |
+| `release/1.0.0-pre-alpha` | Combined pre-alpha release source, app rebrand, original Winlator icon and release workflow |
+
+## Release combination
+
+- The complete Bannerlator app is pinned as the `app` submodule at `8b118469563c46304eb23f6015e311d906aa3604`.
+- The other selected fork references remain under `references/forks/`; their code is not indiscriminately copied into the app.
+- Steam Library and Epic Library/store features are present in the selected app source.
+- Mali-G610 device metadata and compatibility checks are included; custom drivers remain disabled by default.
+- The Infinix Note Edge X6887 remains `untested`.
 
 ## Safety and compatibility boundaries
 
-- The official app, Vortek, and Gladio submodules remain the project foundation.
-- External projects are pinned Git submodules under `references/forks/`; they are not merged into the app source.
-- No Android activity, layout, drawable, theme, or other UI source has been changed by these source-reference integrations.
-- The Infinix Note Edge (X6887, Dimensity 7100, Mali-G610 MC2, Android 16) remains untested by this repository. No app or custom-driver compatibility claim is made for it.
-- The new device profile is metadata only. It keeps the OEM graphics driver as the default and does not infer Vulkan capabilities from the GPU name.
-- The new G610 test matrix starts all tests as `not-run`; pass/fail status requires evidence captured on the exact target profile.
-- The experimental Faux123 PanVK driver remains a source reference only.
-- The PanVK Android history contains commits targeting G610 Kbase/CSF and per-format BCn fixes, but its public beta evidence identifies G715/G720 reference devices; successful G610 device operation is not established. It is not bundled or enabled.
-- The PanVK kbase project marks Mali-G610 untested. OEM system graphics driver remains the default.
-- Every device status marked `tested` must have a device-test evidence record. External source commits cannot be promoted to device-tested status.
-- Runtime catalog entries are metadata only. No runtime or driver package is downloaded, unpacked, or executed by these tools.
-- Game profiles are declarative settings only; arbitrary shell commands and executable hooks are rejected.
+- OEM Android graphics drivers remain the default.
+- Experimental PanVK sources are references only; no driver is bundled, installed or automatically selected.
+- A GPU family name does not establish Vulkan, DXVK or VKD3D compatibility.
+- Passing host-side metadata/unit tests does not establish device compatibility.
+- No physical Infinix Note Edge test has been recorded.
 
 ## Licensing
 
-The source notes under `docs/fork-sources/` identify the license signal and reuse risks for each upstream. A pinned submodule is a research reference, not permission to copy or redistribute code. Review each repository, nested dependency, release asset, and applicable notice before a port.
-
-## Verification status
-
-Repository refs, branches and pinned commit identities are checked when added. Python unit tests and metadata validators are included in this branch. Android-device testing, renderer integration, and APK compilation are not performed by these source-reference commits.
+The Bannerlator app source is GPL-3.0. Every external fork retains its own license and notices. The submodules are pinned references and are not blanket permission to copy or redistribute all nested content. Preserve notices and review file-level licenses before porting code.
