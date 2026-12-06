@@ -13,6 +13,7 @@
 - Epic Games sign-in, Epic catalog/store, owned-game sync and dedicated Epic Library.
 - Upstream GOG and Amazon integrations where supported by the selected source.
 - Wine/Proton, Box64/ARM64EC, DXVK/VKD3D, X11/Wayland and Mali/PanVK settings surfaces inherited from the full selected app source.
+- Bundled Valve Proton 11.0-2 ARM64EC Windows runtime (WCP, versionCode 19), installed automatically and set as the one-time default for new ARM64EC containers.
 - A read-only Mali graphics inventory script that records Android build properties, GLES renderer details and visible GPU-driver candidates without root.
 - An Infinix X6887 / Dimensity 7100 / Mali-G610 MC2 device profile, with the OEM driver as default and no assumed Vulkan support.
 - An eight-test G610 compatibility matrix and validator requiring matching real-device evidence before a result can be marked passed or failed.

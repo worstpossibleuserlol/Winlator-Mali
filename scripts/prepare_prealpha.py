@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Prepare the pinned upstream app source as Winlator Mali 1.0.0 Pre-Alpha."""
 from __future__ import annotations
+import json
 import shutil
 from pathlib import Path
 
@@ -22,6 +23,221 @@ def patch_file(app_root: Path, relative: str, patches: list[tuple[str, str, int,
     for before, after, count, label in patches:
         content = replace_exactly(content, before, after, count, f"{relative}: {label}")
     path.write_text(content, encoding="utf-8")
+
+
+
+
+def patch_bundled_proton(app_root: Path, source_root: Path) -> None:
+    """Bundle and install Valve Proton 11 ARM64EC as the first ARM64EC container default."""
+    manifest_path = source_root / "ci" / "proton-default.json"
+    metadata = json.loads(manifest_path.read_text(encoding="utf-8"))
+    expected = {
+        "asset": "proton-11.0-2-arm64ec.wcp",
+        "profileVersionName": "11.0-2-arm64ec",
+        "versionCode": 19,
+        "sha256": "a3f1d5373dc6870b8701e91543f4f404b2e0307ee3fe11beaa2ba12182dfe9c4",
+    }
+    for key, value in expected.items():
+        if metadata.get(key) != value:
+            raise SystemExit(f"bundled Proton manifest mismatch for {key}: {metadata.get(key)!r}")
+
+    helper_path = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "core" / "BundledProtonInstaller.kt"
+    helper_path.parent.mkdir(parents=True, exist_ok=True)
+    helper_path.write_text(r'''package com.winlator.star.core
+
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import com.winlator.star.contents.ContentProfile
+import com.winlator.star.contents.ContentsManager
+import java.io.File
+
+/**
+ * Installs the Proton 11 ARM64EC WCP shipped in this APK.
+ *
+ * The package is imported through ContentsManager so its profile and file targets receive the
+ * same validation as a user-installed WCP. The default is written once: later launches do not
+ * overwrite a default the user deliberately changed.
+ */
+object BundledProtonInstaller {
+    private const val TAG = "BundledProton"
+    private const val ASSET_PATH = "proton-default/proton-11.0-2-arm64ec.wcp"
+    private const val VERSION_NAME = "11.0-2-arm64ec"
+    private const val VERSION_CODE = 19
+    private const val PREFS = "winlator_mali_bundled_runtime"
+    private const val DEFAULT_SET_KEY = "proton_11_arm64ec_default_set"
+
+    @JvmStatic
+    fun installIfMissing(context: Context): Boolean {
+        val app = context.applicationContext
+        val contents = ContentsManager(app)
+        contents.syncContents()
+
+        var installed = findInstalled(contents)
+        if (installed != null) {
+            setDefaultOnce(app, installed)
+            return true
+        }
+
+        val archive = File(app.cacheDir, "proton-11.0-2-arm64ec.wcp")
+        try {
+            app.assets.open(ASSET_PATH).use { input ->
+                archive.outputStream().use { output -> input.copyTo(output) }
+            }
+
+            var phase = 0
+            var installedAfter: ContentProfile? = null
+            var failure: String? = null
+
+            contents.extraContentFile(
+                Uri.fromFile(archive),
+                archive.length(),
+                null,
+                object : ContentsManager.OnInstallFinishedCallback {
+                    override fun onFailed(reason: ContentsManager.InstallFailedReason, e: Exception?) {
+                        contents.syncContents()
+                        installedAfter = findInstalled(contents)
+                        if (installedAfter == null) {
+                            failure = "WCP import failed: $reason"
+                            Log.e(TAG, failure ?: "WCP import failed", e)
+                        }
+                    }
+
+                    override fun onSucceed(profile: ContentProfile) {
+                        if (phase == 0) {
+                            val version = profile.verName.orEmpty()
+                                .replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
+                                .lowercase()
+                            if (profile.type != ContentProfile.ContentType.CONTENT_TYPE_PROTON ||
+                                version != VERSION_NAME || profile.verCode != VERSION_CODE
+                            ) {
+                                phase = -1
+                                failure = "Bundled WCP profile did not match Proton 11.0-2 ARM64EC v19"
+                                Log.e(TAG, failure ?: "Bundled WCP profile mismatch")
+                                return
+                            }
+                            phase = 1
+                            contents.finishInstallContent(profile, this)
+                        } else if (phase == 1) {
+                            contents.syncContents()
+                            installedAfter = findInstalled(contents)
+                        }
+                    }
+                },
+            )
+
+            installed = installedAfter ?: findInstalled(contents)
+            if (installed == null) {
+                Log.e(TAG, failure ?: "Proton 11.0-2 ARM64EC was not present after import")
+                return false
+            }
+            setDefaultOnce(app, installed)
+            Log.i(TAG, "Proton 11.0-2 ARM64EC installed and available")
+            return true
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not install the bundled Proton 11 ARM64EC runtime", e)
+            return false
+        } finally {
+            archive.delete()
+        }
+    }
+
+    private fun findInstalled(contents: ContentsManager): ContentProfile? =
+        contents.getProfiles(ContentProfile.ContentType.CONTENT_TYPE_PROTON).orEmpty()
+            .firstOrNull {
+                it.remoteUrl.isNullOrEmpty() &&
+                    it.verName.orEmpty().replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
+                        .equals(VERSION_NAME, ignoreCase = true) &&
+                    it.verCode == VERSION_CODE
+            }
+
+    private fun setDefaultOnce(context: Context, profile: ContentProfile) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(DEFAULT_SET_KEY, false)) return
+        NewContainerDefaults.setLayer(
+            context,
+            NewContainerDefaults.ARCH_ARM64EC,
+            ContentsManager.getEntryName(profile),
+        )
+        prefs.edit().putBoolean(DEFAULT_SET_KEY, true).apply()
+    }
+}
+''', encoding="utf-8")
+
+    splash_path = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "ui" / "screens" / "SplashViewModel.kt"
+    if not splash_path.is_file():
+        raise SystemExit(f"required startup file is missing: {splash_path}")
+    splash = splash_path.read_text(encoding="utf-8")
+    splash = replace_exactly(
+        splash,
+        "import com.winlator.star.xenvironment.ImageFsInstaller\n",
+        "import com.winlator.star.xenvironment.ImageFsInstaller\nimport com.winlator.star.core.BundledProtonInstaller\n",
+        1,
+        "SplashViewModel Proton installer import",
+    )
+    splash = replace_exactly(
+        splash,
+        "import kotlinx.coroutines.launch\n",
+        "import kotlinx.coroutines.launch\nimport kotlinx.coroutines.withContext\n",
+        1,
+        "SplashViewModel withContext import",
+    )
+    splash = replace_exactly(
+        splash,
+        "ImageFsInstaller.stageBundledComponents(getApplication(), imageFs)",
+        "ImageFsInstaller.stageBundledComponents(getApplication(), imageFs)\n                BundledProtonInstaller.installIfMissing(getApplication())",
+        1,
+        "install bundled Proton on an existing imagefs",
+    )
+    splash = replace_exactly(
+        splash,
+        "                _progress.value = 100\n                _showProceed.value = true",
+        "                viewModelScope.launch(Dispatchers.IO) {\n"
+        "                    BundledProtonInstaller.installIfMissing(getApplication())\n"
+        "                    withContext(Dispatchers.Main) {\n"
+        "                        _progress.value = 100\n"
+        "                        _showProceed.value = true\n"
+        "                    }\n"
+        "                }",
+        1,
+        "finish first-run setup only after bundled Proton import",
+    )
+    splash_path.write_text(splash, encoding="utf-8")
+
+    deck_path = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "ui" / "deck" / "DeckFirstContainer.kt"
+    deck = deck_path.read_text(encoding="utf-8")
+    old_picker = '''                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
+                proton.fill(protons, protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
+                    .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
+                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME))
+'''
+    new_picker = '''                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
+                val bundledValve = protons.firstOrNull { choice ->
+                    val profile = choice.profile
+                    profile != null && profile.verCode == 19 &&
+                        profile.versionName.equals("11.0-2-arm64ec", ignoreCase = true)
+                }
+                proton.fill(protons, bundledValve ?: (protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
+                    .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
+                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME)))
+'''
+    deck = replace_exactly(deck, old_picker, new_picker, 1, "first-container bundled Proton default")
+    old_install = '''        val type = row.type
+        val before = withContext(Dispatchers.IO) { installed(type).map { ContentsManager.getEntryName(it) }.toSet() }
+'''
+    new_install = '''        val type = row.type
+        val requestedVersion = row.versionName ?: row.verName
+        val alreadyInstalled = withContext(Dispatchers.IO) {
+            installed(type).firstOrNull {
+                it.verCode == row.verCode && it.verName.equals(requestedVersion, ignoreCase = true)
+            }
+        }
+        if (alreadyInstalled != null) return alreadyInstalled
+
+        val before = withContext(Dispatchers.IO) { installed(type).map { ContentsManager.getEntryName(it) }.toSet() }
+'''
+    deck = replace_exactly(deck, old_install, new_install, 1, "reuse preinstalled Proton in Deck first-container flow")
+    deck_path.write_text(deck, encoding="utf-8")
 
 
 def main() -> None:
@@ -174,6 +390,8 @@ def main() -> None:
     expected_icon = app_res / "mipmap-xxxhdpi" / "ic_launcher.png"
     if copied != 18 or not expected_icon.is_file():
         raise SystemExit(f"launcher icon copy incomplete: copied {copied} files")
+
+    patch_bundled_proton(app_root, source_root)
 
     print("Prepared Winlator Mali 1.0.0 Pre-Alpha")
     print("  applicationId: com.winlator.mali")

@@ -1,0 +1,11 @@
+{
+  "name": "Valve Proton 11.0-2 ARM64EC",
+  "asset": "proton-11.0-2-arm64ec.wcp",
+  "profileVersionName": "11.0-2-arm64ec",
+  "versionCode": 19,
+  "releaseTag": "bionic-layers-20261129-v19",
+  "url": "https://github.com/The412Banner/winlator-contents/releases/download/bionic-layers-20261129-v19/proton-11.0-2-arm64ec.wcp",
+  "sha256": "a3f1d5373dc6870b8701e91543f4f404b2e0307ee3fe11beaa2ba12182dfe9c4",
+  "sizeBytes": 118772954,
+  "sourceRepository": "The412Banner/winlator-contents"
+}
