@@ -72,7 +72,7 @@ jobs:
         EXPECTED_SHA256="a3f1d5373dc6870b8701e91543f4f404b2e0307ee3fe11beaa2ba12182dfe9c4"
         mkdir -p "$(dirname "$ASSET")"
         curl --fail --location --retry 5 --retry-delay 4 --retry-all-errors -o "$ASSET" "$URL"
-        printf '%s  %s\\n' "$EXPECTED_SHA256" "$ASSET" | sha256sum --check -
+        printf '%s  %s\n' "$EXPECTED_SHA256" "$ASSET" | sha256sum --check -
         echo "Verified bundled Proton 11.0-2 ARM64EC ($(stat -c%s "$ASSET") bytes)"
 
     - name: Set up JDK 17 (preinstalled toolchain, no apt)
