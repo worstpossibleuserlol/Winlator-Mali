@@ -1,4 +1,4 @@
-name: Winlator Mali 1.0.0 Pre-Alpha Build
+name: Winlator Mali 1.0.1 Pre-Alpha Build
 
 on:
   workflow_dispatch:
@@ -707,12 +707,25 @@ jobs:
         test -z "$BAD" || { echo "::error::libfakeinput.so exports transport symbols: $BAD"; exit 1; }
         echo "libfakeinput.so: no transport exports, dependencies unchanged"
 
+    - name: Verify Proton 11 ARM64EC is inside the built APK
+      run: |
+        set -euo pipefail
+        APK="app/build/outputs/apk/standard/release/app-standard-release.apk"
+        EXTRACTED="$RUNNER_TEMP/proton-11.0-2-arm64ec.wcp"
+        EXPECTED_SHA256="a3f1d5373dc6870b8701e91543f4f404b2e0307ee3fe11beaa2ba12182dfe9c4"
+        EXPECTED_SIZE="118772954"
+        unzip -p "$APK" assets/proton-default/proton-11.0-2-arm64ec.wcp > "$EXTRACTED"
+        test -s "$EXTRACTED"
+        test "$(stat -c%s "$EXTRACTED")" = "$EXPECTED_SIZE"
+        printf '%s  %s\n' "$EXPECTED_SHA256" "$EXTRACTED" | sha256sum --check -
+        echo "Verified Proton 11.0-2 ARM64EC is bundled inside the APK."
+
     - name: Name Winlator Mali APK
       run: |
         set -euo pipefail
         APK_DIR="app/build/outputs/apk/standard/release"
         SOURCE_APK="$APK_DIR/app-standard-release.apk"
-        DEST_APK="$APK_DIR/Winlator_Mali_1.0.0.apk"
+        DEST_APK="$APK_DIR/Winlator_Mali_1.0.1.apk"
         test -s "$SOURCE_APK"
         mv "$SOURCE_APK" "$DEST_APK"
         test -s "$DEST_APK"
@@ -720,24 +733,24 @@ jobs:
     - name: Verify APK signature and app identity
       run: |
         set -euo pipefail
-        APK="app/build/outputs/apk/standard/release/Winlator_Mali_1.0.0.apk"
+        APK="app/build/outputs/apk/standard/release/Winlator_Mali_1.0.1.apk"
         BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
         test -x "$BT/apksigner"
         "$BT/apksigner" verify --verbose "$APK"
         mkdir -p dist
-        cp "$APK" dist/Winlator_Mali_1.0.0.apk
-        cmp -s "$APK" dist/Winlator_Mali_1.0.0.apk
-        test -s dist/Winlator_Mali_1.0.0.apk
+        cp "$APK" dist/Winlator_Mali_1.0.1.apk
+        cmp -s "$APK" dist/Winlator_Mali_1.0.1.apk
+        test -s dist/Winlator_Mali_1.0.1.apk
         "$BT/aapt" dump badging "$APK" | tee dist/badging.txt
         grep -F "package: name='com.winlator.mali'" dist/badging.txt
         grep -F "application-label:'Winlator Mali'" dist/badging.txt
-        grep -F "versionCode='1000'" dist/badging.txt
-        grep -F "versionName='1.0.0 Pre-Alpha'" dist/badging.txt
+        grep -F "versionCode='1001'" dist/badging.txt
+        grep -F "versionName='1.0.1 Pre-Alpha'" dist/badging.txt
 
     - name: Print APK size and SHA-256
       run: |
         set -euo pipefail
-        APK=app/build/outputs/apk/standard/release/Winlator_Mali_1.0.0.apk
+        APK=app/build/outputs/apk/standard/release/Winlator_Mali_1.0.1.apk
         test -s "$APK"
         stat -c 'APK size: %s bytes' "$APK"
         sha256sum "$APK"
@@ -746,7 +759,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: Winlator_Mali_1.0.0
-        path: app/dist/Winlator_Mali_1.0.0.apk
+        path: app/dist/Winlator_Mali_1.0.1.apk
         if-no-files-found: error
         retention-days: 14
 
@@ -756,9 +769,9 @@ jobs:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       run: |
         set -euo pipefail
-        TAG=v1.0.0-pre-alpha
-        if gh release view "$TAG" --json assets -q '.assets[].name' | grep -Fxq 'Winlator_Mali_1.0.0.zip'; then
-          gh release delete-asset "$TAG" "Winlator_Mali_1.0.0.zip" --yes
+        TAG=v1.0.1-pre-alpha
+        if gh release view "$TAG" --json assets -q '.assets[].name' | grep -Fxq 'Winlator_Mali_1.0.1.zip'; then
+          gh release delete-asset "$TAG" "Winlator_Mali_1.0.1.zip" --yes
           echo "Removed obsolete ZIP release asset."
         else
           echo "No obsolete ZIP release asset found."
@@ -767,13 +780,13 @@ jobs:
     - name: Publish Winlator Mali pre-alpha GitHub release
       uses: softprops/action-gh-release@v2
       with:
-        tag_name: v1.0.0-pre-alpha
-        name: Winlator Mali 1.0.0 Pre-Alpha
+        tag_name: v1.0.1-pre-alpha
+        name: Winlator Mali 1.0.1 Pre-Alpha
         prerelease: true
         overwrite_files: true
         make_latest: false
-        body_path: source/docs/releases/1.0.0-pre-alpha.md
+        body_path: source/docs/releases/1.0.1-pre-alpha.md
         files: |
-          app/dist/Winlator_Mali_1.0.0.apk
+          app/dist/Winlator_Mali_1.0.1.apk
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

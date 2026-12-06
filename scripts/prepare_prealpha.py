@@ -68,6 +68,7 @@ object BundledProtonInstaller {
     private const val DEFAULT_SET_KEY = "proton_11_arm64ec_default_set"
 
     @JvmStatic
+    @Synchronized
     fun installIfMissing(context: Context): Boolean {
         val app = context.applicationContext
         val contents = ContentsManager(app)
@@ -206,6 +207,130 @@ object BundledProtonInstaller {
 
     deck_path = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "ui" / "deck" / "DeckFirstContainer.kt"
     deck = deck_path.read_text(encoding="utf-8")
+    old_load = '''                val json = withContext(Dispatchers.IO) { Downloader.downloadString(ContentsManager.REMOTE_PROFILES) }
+                    ?: throw IllegalStateException("No connection")
+                val rows = withContext(Dispatchers.Default) { parseCatalog(json) }
+                fun of(t: ContentProfile.ContentType) = rows.filter { it.type == t }
+                fun choices(list: List<ContentProfile>) = list.map { FcChoice(it.verName, profile = it) }
+
+                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
+                proton.fill(protons, protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
+                    .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
+                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME))'''
+    new_load = '''                // Complete the local bundled-runtime import before reading installed profiles.
+                // This also closes the race with the asynchronous splash-time installer.
+                withContext(Dispatchers.IO) {
+                    com.winlator.star.core.BundledProtonInstaller.installIfMissing(app)
+                }
+                val localRows = withContext(Dispatchers.IO) {
+                    val manager = ContentsManager(app).apply { syncContents() }
+                    ContentProfile.ContentType.values()
+                        .flatMap { manager.getProfiles(it).orEmpty() }
+                        .filter { it.remoteUrl.isNullOrEmpty() }
+                }
+                val catalogJson = withContext(Dispatchers.IO) {
+                    runCatching { Downloader.downloadString(ContentsManager.REMOTE_PROFILES) }.getOrNull()
+                }
+                val remoteRows = catalogJson?.let { source ->
+                    withContext(Dispatchers.Default) {
+                        runCatching { parseCatalog(source) }.getOrElse { emptyList() }
+                    }
+                }.orEmpty()
+                // Prefer installed files over matching online rows: the wizard remains usable offline.
+                val rows = (localRows + remoteRows).distinctBy { ContentsManager.getEntryName(it) }
+                fun of(t: ContentProfile.ContentType) = rows.filter { it.type == t }
+                fun choices(list: List<ContentProfile>) = list.map { FcChoice(it.verName, profile = it) }
+
+                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
+                if (protons.isEmpty()) {
+                    throw IllegalStateException(
+                        "No Proton runtime is available. Connect to the internet or reinstall Winlator Mali to restore the bundled runtime."
+                    )
+                }
+                val bundledValve = protons.firstOrNull { choice ->
+                    val profile = choice.profile
+                    profile != null && profile.remoteUrl.isNullOrEmpty() && profile.verCode == 19 &&
+                        profile.verName.orEmpty()
+                            .replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
+                            .equals("11.0-2-arm64ec", ignoreCase = true)
+                }
+                proton.fill(protons, bundledValve ?: (protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
+                    .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
+                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME)))'''
+    deck = replace_exactly(deck, old_load, new_load, 1, "offline-first first-container catalog")
+
+    old_merged = '''                fun merged(t: ContentProfile.ContentType): List<ContentProfile> {
+                    val seen = HashSet<String>()
+                    return (of(t) + nightly.filter { it.type == t }).filter { it.remoteUrl.orEmpty().endsWith(".wcp", true) && seen.add(it.remoteUrl!!) }
+                }'''
+    new_merged = '''                fun merged(t: ContentProfile.ContentType): List<ContentProfile> {
+                    val installed = localRows.filter { it.type == t }
+                    val catalog = of(t).filter { it.remoteUrl.orEmpty().endsWith(".wcp", true) }
+                    return (installed + catalog + nightly.filter { it.type == t })
+                        .distinctBy { ContentsManager.getEntryName(it) }
+                }'''
+    deck = replace_exactly(deck, old_merged, new_merged, 1, "include installed layers in offline component pickers")
+
+    old_install = '''    /** Downloads and installs one catalog row (or finds it installed) and returns the installed profile. */
+    private suspend fun install(row: ContentProfile, label: String): ContentProfile {
+        val type = row.type
+        val before = withContext(Dispatchers.IO) { installed(type).map { ContentsManager.getEntryName(it) }.toSet() }'''
+    new_install = '''    private fun normalizedInstallVersion(type: ContentProfile.ContentType, value: String): String =
+        if (type == ContentProfile.ContentType.CONTENT_TYPE_PROTON) {
+            value.replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
+        } else value
+
+    /** Downloads and installs one catalog row (or finds it installed) and returns the installed profile. */
+    private suspend fun install(row: ContentProfile, label: String): ContentProfile {
+        val type = row.type
+        val requestedVersions = listOfNotNull(row.versionName, row.verName)
+            .map { normalizedInstallVersion(type, it) }.toSet()
+        val alreadyInstalled = withContext(Dispatchers.IO) {
+            installed(type).firstOrNull { profile ->
+                profile.verCode == row.verCode &&
+                    listOfNotNull(profile.versionName, profile.verName)
+                        .any { normalizedInstallVersion(type, it) in requestedVersions }
+            }
+        }
+        if (alreadyInstalled != null) return alreadyInstalled
+
+        val before = withContext(Dispatchers.IO) { installed(type).map { ContentsManager.getEntryName(it) }.toSet() }'''
+    deck = replace_exactly(deck, old_install, new_install, 1, "reuse installed runtime layers before downloading")
+
+    old_after = '''        return after.firstOrNull { ContentsManager.getEntryName(it) !in before }
+            ?: after.firstOrNull { it.verName.equals(row.versionName ?: row.verName, true) && it.verCode == row.verCode }
+            ?: after.firstOrNull { row.verName.contains(it.verName, true) && it.verCode == row.verCode }
+            ?: throw IllegalStateException("$label wasn't found after installing")'''
+    new_after = '''        return after.firstOrNull { ContentsManager.getEntryName(it) !in before }
+            ?: after.firstOrNull { profile ->
+                profile.verCode == row.verCode &&
+                    listOfNotNull(profile.versionName, profile.verName)
+                        .any { normalizedInstallVersion(type, it) in requestedVersions }
+            }
+            ?: throw IllegalStateException("$label wasn't found after installing")'''
+    deck = replace_exactly(deck, old_after, new_after, 1, "use normalized version identity after installation")
+
+    old_wizard = '''        DeckRowDivider()
+        PickField(fc.backend, !locked)
+    }
+    Spacer(Modifier.height(18.dp))
+    DeckCard {
+        PickField(fc.proton, !locked)'''
+    new_wizard = '''        DeckRowDivider()
+        PickField(fc.backend, !locked)
+        if (fc.gpuLabel?.contains("Mali", ignoreCase = true) == true) {
+            DeckRowDivider()
+            DeckRow(
+                title = "Mali GPU detected",
+                subtitle = "Keep the phone's OEM graphics driver. Turnip drivers target Adreno; Vulkan and DXVK support must be confirmed on this device.",
+            )
+        }
+    }
+    Spacer(Modifier.height(18.dp))
+    DeckCard {
+        PickField(fc.proton, !locked)'''
+    deck = replace_exactly(deck, old_wizard, new_wizard, 1, "show Mali-specific guidance in first-container setup")
+
     old_picker = '''                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
                 proton.fill(protons, protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
                     .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
@@ -239,6 +364,37 @@ object BundledProtonInstaller {
     deck = replace_exactly(deck, old_install, new_install, 1, "reuse preinstalled Proton in Deck first-container flow")
     deck_path.write_text(deck, encoding="utf-8")
 
+    gpu_info_path = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "deviceinfo" / "GpuInfo.kt"
+    if not gpu_info_path.is_file():
+        raise SystemExit(f"required GPU detection file is missing: {gpu_info_path}")
+    gpu_info = gpu_info_path.read_text(encoding="utf-8")
+    gpu_info = replace_exactly(
+        gpu_info,
+        'val mali = if (adreno || !File("/dev/mali0").exists()) null else maliName(vulkanName)',
+        'val mali = if (adreno) null else maliName(vulkanName)',
+        1,
+        "detect Mali without requiring /dev/mali0 to be app-readable",
+    )
+    gpu_info_path.write_text(gpu_info, encoding="utf-8")
+
+    device_info_path = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "deviceinfo" / "DeviceInfo.kt"
+    if not device_info_path.is_file():
+        raise SystemExit(f"required device diagnostics file is missing: {device_info_path}")
+    device_info = device_info_path.read_text(encoding="utf-8")
+    device_info = replace_exactly(
+        device_info,
+        '        add("Family", gpu.family)\\n',
+        '        add("Family", gpu.family)\\n'
+        '        if (gpu.family.equals("Mali", ignoreCase = true)) {\\n'
+        '            add("Driver baseline", "OEM/system Android graphics driver")\\n'
+        '            add("Turnip", "Adreno-only; it is not a Mali driver")\\n'
+        '            add("Custom driver policy", "No experimental Mali driver is enabled automatically")\\n'
+        '        }\\n',
+        1,
+        "add Mali driver guidance to copied device diagnostics",
+    )
+    device_info_path.write_text(device_info, encoding="utf-8")
+
 
 def main() -> None:
     source_root = Path(__file__).resolve().parents[1]
@@ -249,8 +405,8 @@ def main() -> None:
         raise SystemExit("run this script from the checked-out app source root")
 
     gradle = gradle_file.read_text(encoding="utf-8")
-    gradle = replace_exactly(gradle, "versionCode 111", "versionCode 1000", 1, "versionCode")
-    gradle = replace_exactly(gradle, 'versionName "3.3.1"', 'versionName "1.0.0 Pre-Alpha"', 1, "versionName")
+    gradle = replace_exactly(gradle, "versionCode 111", "versionCode 1001", 1, "versionCode")
+    gradle = replace_exactly(gradle, 'versionName "3.3.1"', 'versionName "1.0.1 Pre-Alpha"', 1, "versionName")
     gradle = replace_exactly(gradle, 'applicationId "com.winlator.banner"', 'applicationId "com.winlator.mali"', 1, "standard applicationId")
     gradle = replace_exactly(gradle, 'resValue "string", "app_name", "Bannerlator Bionic"', 'resValue "string", "app_name", "Winlator Mali"', 1, "standard app label")
     gradle_file.write_text(gradle, encoding="utf-8")
@@ -393,11 +549,11 @@ def main() -> None:
 
     patch_bundled_proton(app_root, source_root)
 
-    print("Prepared Winlator Mali 1.0.0 Pre-Alpha")
+    print("Prepared Winlator Mali 1.0.1 Pre-Alpha")
     print("  applicationId: com.winlator.mali")
     print("  app label: Winlator Mali")
-    print("  versionCode: 1000")
-    print("  versionName: 1.0.0 Pre-Alpha")
+    print("  versionCode: 1001")
+    print("  versionName: 1.0.1 Pre-Alpha")
     print(f"  original Winlator launcher resources copied: {copied}")
     print(f"  localized resource files rebranded: {translated_files} ({translated_terms} text matches)")
     print(f"  additional UI files rebranded: {changed_ui_files} ({changed_ui_terms} text matches)")
