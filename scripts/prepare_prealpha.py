@@ -247,16 +247,9 @@ object BundledProtonInstaller {
                         "No Proton runtime is available. Connect to the internet or reinstall Winlator Mali to restore the bundled runtime."
                     )
                 }
-                val bundledValve = protons.firstOrNull { choice ->
-                    val profile = choice.profile
-                    profile != null && profile.remoteUrl.isNullOrEmpty() && profile.verCode == 19 &&
-                        profile.verName.orEmpty()
-                            .replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
-                            .equals("11.0-2-arm64ec", ignoreCase = true)
-                }
-                proton.fill(protons, bundledValve ?: (protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
+                proton.fill(protons, protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
                     .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
-                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME)))'''
+                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME))'''
     deck = replace_exactly(deck, old_load, new_load, 1, "offline-first first-container catalog")
 
     old_merged = '''                fun merged(t: ContentProfile.ContentType): List<ContentProfile> {
@@ -339,8 +332,10 @@ object BundledProtonInstaller {
     new_picker = '''                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
                 val bundledValve = protons.firstOrNull { choice ->
                     val profile = choice.profile
-                    profile != null && profile.verCode == 19 &&
-                        profile.versionName.equals("11.0-2-arm64ec", ignoreCase = true)
+                    profile != null && profile.remoteUrl.isNullOrEmpty() && profile.verCode == 19 &&
+                        profile.verName.orEmpty()
+                            .replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
+                            .equals("11.0-2-arm64ec", ignoreCase = true)
                 }
                 proton.fill(protons, bundledValve ?: (protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
                     .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
