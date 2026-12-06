@@ -383,13 +383,13 @@ object BundledProtonInstaller {
     device_info = device_info_path.read_text(encoding="utf-8")
     device_info = replace_exactly(
         device_info,
-        '        add("Family", gpu.family)\\n',
-        '        add("Family", gpu.family)\\n'
-        '        if (gpu.family.equals("Mali", ignoreCase = true)) {\\n'
-        '            add("Driver baseline", "OEM/system Android graphics driver")\\n'
-        '            add("Turnip", "Adreno-only; it is not a Mali driver")\\n'
-        '            add("Custom driver policy", "No experimental Mali driver is enabled automatically")\\n'
-        '        }\\n',
+        '        add("Family", gpu.family)\n',
+        '        add("Family", gpu.family)\n'
+        '        if (gpu.family.equals("Mali", ignoreCase = true)) {\n'
+        '            add("Driver baseline", "OEM/system Android graphics driver")\n'
+        '            add("Turnip", "Adreno-only; it is not a Mali driver")\n'
+        '            add("Custom driver policy", "No experimental Mali driver is enabled automatically")\n'
+        '        }\n',
         1,
         "add Mali driver guidance to copied device diagnostics",
     )
