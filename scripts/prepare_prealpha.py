@@ -247,9 +247,16 @@ object BundledProtonInstaller {
                         "No Proton runtime is available. Connect to the internet or reinstall Winlator Mali to restore the bundled runtime."
                     )
                 }
-                proton.fill(protons, protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
+                val bundledValve = protons.firstOrNull { choice ->
+                    val profile = choice.profile
+                    profile != null && profile.remoteUrl.isNullOrEmpty() && profile.verCode == 19 &&
+                        profile.verName.orEmpty()
+                            .replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
+                            .equals("11.0-2-arm64ec", ignoreCase = true)
+                }
+                proton.fill(protons, bundledValve ?: (protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
                     .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
-                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME))'''
+                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME)))'''
     deck = replace_exactly(deck, old_load, new_load, 1, "offline-first first-container catalog")
 
     old_merged = '''                fun merged(t: ContentProfile.ContentType): List<ContentProfile> {
@@ -324,39 +331,6 @@ object BundledProtonInstaller {
         PickField(fc.proton, !locked)'''
     deck = replace_exactly(deck, old_wizard, new_wizard, 1, "show Mali-specific guidance in first-container setup")
 
-    old_picker = '''                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
-                proton.fill(protons, protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
-                    .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
-                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME))
-'''
-    new_picker = '''                val protons = choices(of(ContentProfile.ContentType.CONTENT_TYPE_PROTON))
-                val bundledValve = protons.firstOrNull { choice ->
-                    val profile = choice.profile
-                    profile != null && profile.remoteUrl.isNullOrEmpty() && profile.verCode == 19 &&
-                        profile.verName.orEmpty()
-                            .replaceFirst(Regex("^proton-", RegexOption.IGNORE_CASE), "")
-                            .equals("11.0-2-arm64ec", ignoreCase = true)
-                }
-                proton.fill(protons, bundledValve ?: (protons.filter { it.label.startsWith("DroidDeck-Proton", true) && it.label.contains("arm64ec", true) }
-                    .maxWithOrNull(compareBy<FcChoice> { it.profile!!.verCode }.then(BY_NAME))
-                    ?: protons.filter { it.label.contains("arm64ec", true) }.maxWithOrNull(BY_NAME)))
-'''
-    deck = replace_exactly(deck, old_picker, new_picker, 1, "first-container bundled Proton default")
-    old_install = '''        val type = row.type
-        val before = withContext(Dispatchers.IO) { installed(type).map { ContentsManager.getEntryName(it) }.toSet() }
-'''
-    new_install = '''        val type = row.type
-        val requestedVersion = row.versionName ?: row.verName
-        val alreadyInstalled = withContext(Dispatchers.IO) {
-            installed(type).firstOrNull {
-                it.verCode == row.verCode && it.verName.equals(requestedVersion, ignoreCase = true)
-            }
-        }
-        if (alreadyInstalled != null) return alreadyInstalled
-
-        val before = withContext(Dispatchers.IO) { installed(type).map { ContentsManager.getEntryName(it) }.toSet() }
-'''
-    deck = replace_exactly(deck, old_install, new_install, 1, "reuse preinstalled Proton in Deck first-container flow")
     deck_path.write_text(deck, encoding="utf-8")
 
     gpu_info_path = app_root / "app" / "src" / "main" / "java" / "com" / "winlator" / "star" / "deviceinfo" / "GpuInfo.kt"

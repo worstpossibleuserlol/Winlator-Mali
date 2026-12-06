@@ -758,7 +758,7 @@ jobs:
     - name: Upload the single APK artifact
       uses: actions/upload-artifact@v4
       with:
-        name: Winlator_Mali_1.0.0
+        name: Winlator_Mali_1.0.1
         path: app/dist/Winlator_Mali_1.0.1.apk
         if-no-files-found: error
         retention-days: 14

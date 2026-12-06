@@ -46,7 +46,7 @@ The Infinix Note Edge (X6887, Dimensity 7100, Mali-G610 MC2, Android 16) is a ta
 
 ## Source selection and licenses
 
-The complete app source is pinned to [The412Banner/Bannerlator](https://github.com/The412Banner/Bannerlator/tree/8b118469563c46304eb23f6015e311d906aa3604) (GPL-3.0), then rebranded by the release preparation script in this repository. The other selected Winlator, Mali, PanVK, GameNative and supporting forks remain separate source references with their own licenses and notices. See [the branch index](docs/BRANCH_INDEX.md), [release notes](docs/releases/1.0.0-pre-alpha.md), and [.gitmodules](.gitmodules).
+The complete app source is pinned to [The412Banner/Bannerlator](https://github.com/The412Banner/Bannerlator/tree/8b118469563c46304eb23f6015e311d906aa3604) (GPL-3.0), then rebranded by the release preparation script in this repository. The other selected Winlator, Mali, PanVK, GameNative and supporting forks remain separate source references with their own licenses and notices. See [the branch index](docs/BRANCH_INDEX.md), [release notes](docs/releases/1.0.1-pre-alpha.md), and [.gitmodules](.gitmodules).
 
 ## Build
 
