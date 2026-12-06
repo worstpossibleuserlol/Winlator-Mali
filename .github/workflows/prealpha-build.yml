@@ -67,7 +67,7 @@ jobs:
     - name: Fetch bundled Proton 11 ARM64EC runtime (pinned and checksum-verified)
       run: |
         set -euo pipefail
-        ASSET="src/main/assets/proton-default/proton-11.0-2-arm64ec.wcp"
+        ASSET="app/src/main/assets/proton-default/proton-11.0-2-arm64ec.wcp"
         URL="https://github.com/The412Banner/winlator-contents/releases/download/bionic-layers-20261129-v19/proton-11.0-2-arm64ec.wcp"
         EXPECTED_SHA256="a3f1d5373dc6870b8701e91543f4f404b2e0307ee3fe11beaa2ba12182dfe9c4"
         mkdir -p "$(dirname "$ASSET")"
